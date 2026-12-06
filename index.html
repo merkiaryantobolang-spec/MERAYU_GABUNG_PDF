@@ -48,6 +48,18 @@
         #loadingOverlay:not(.hidden) { display: flex; pointer-events: auto; }
         button, input, select, textarea { font: inherit; }
         button { cursor: pointer; }
+        /* Inputs stay in the DOM (not display:none) for Safari/iOS file-picker compatibility. */
+        .native-file-input {
+            position: fixed !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            width: 1px !important;
+            height: 1px !important;
+            opacity: 0.01 !important;
+            overflow: hidden !important;
+            z-index: -1 !important;
+            pointer-events: none !important;
+        }
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
@@ -121,8 +133,8 @@
 <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0" id="toastContainer"></div>
 <!-- Area Upload & Kamera -->
 <section class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-5 sm:p-10 text-center transition-all duration-200 cursor-pointer hover:border-brand-500 hover:bg-slate-50/80 shadow-sm relative group" id="dropZone">
-<input accept="application/pdf,image/jpeg,image/png,image/webp" class="hidden" id="fileInput" multiple="" type="file"/>
-<input accept="image/*" capture="environment" class="hidden" id="cameraInput" type="file"/>
+<input accept="application/pdf,image/jpeg,image/png,image/webp" class="native-file-input" id="fileInput" multiple="" type="file"/>
+<input accept="image/*" capture="environment" class="native-file-input" id="cameraInput" type="file"/>
 <div class="max-w-lg mx-auto flex flex-col items-center">
 <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-200">
 <i class="w-7 h-7 sm:w-8 sm:h-8" data-lucide="file-up"></i>
@@ -1751,121 +1763,141 @@
 
         // ================= PROSES FILE MASUK =================
         async function handleFiles(files) {
-            const validFiles = Array.from(files).filter(file => {
+            const incomingFiles = Array.from(files || []);
+            const validFiles = incomingFiles.filter(file => {
                 const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-                const isImg = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name);
+                const isImg = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || /\\.(jpe?g|png|webp)$/i.test(file.name);
                 return isPdf || isImg;
             });
 
             if (validFiles.length === 0) {
-                showToast('Format tidak didukung. Pilih file PDF, JPG, PNG, atau WEBP.', 'error');
+                showToast('Format tidak didukung. Pilih PDF, JPG, PNG, atau WEBP.', 'error');
                 return;
             }
 
-            loadingOverlay.classList.remove('hidden'); loadingOverlay.style.display = 'flex';
-            loadingSubtext.textContent = 'Menyiapkan mesin AI Vision & hapus bayangan...';
-            await ensureAiEnginesReady(2600);
+            const newlyAddedImageIndices = [];
+            let addedCount = 0;
+            loadingOverlay.classList.remove('hidden');
+            loadingOverlay.style.display = 'flex';
+            loadingSubtext.textContent = 'Menyiapkan dokumen...';
             actualResultSizeBox.classList.add('hidden');
 
             const defaultEnhance = { removeShadow: true, sharpenText: true, enhanceMode: 'auto' };
 
-            for (let idx = 0; idx < validFiles.length; idx++) {
-                const file = validFiles[idx];
-                loadingSubtext.textContent = `AI mendeteksi sudut & merapikan (${idx + 1}/${validFiles.length}): ${file.name}`;
-                await new Promise(r => setTimeout(r, 15));
-                const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+            try {
+                // Jangan menunggu atau mengunduh mesin AI saat unggah. Gunakan jalur lokal ringan.
+                for (let idx = 0; idx < validFiles.length; idx++) {
+                    const file = validFiles[idx];
+                    loadingSubtext.textContent = `Memproses (${idx + 1}/${validFiles.length}): ${file.name}`;
+                    await new Promise(resolve => setTimeout(resolve, 0));
 
-                if (isPdf) {
-                    if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
-                        showToast('Mesin pembaca halaman PDF belum tersedia. Muat ulang halaman saat koneksi internet aktif.', 'error');
-                        continue;
+                    try {
+                        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                        if (isPdf) {
+                            if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+                                showToast('Mesin pembaca PDF belum tersedia. Periksa koneksi lalu muat ulang halaman.', 'error');
+                                continue;
+                            }
+                            const arrayBuffer = await file.arrayBuffer();
+                            const pdfMeta = await generatePdfMetadata(arrayBuffer);
+                            const allPages = Array.from({ length: pdfMeta.totalPages }, (_, i) => i + 1);
+                            state.items.push({
+                                id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
+                                name: file.name, type: 'pdf', size: file.size,
+                                totalPages: pdfMeta.totalPages, selectedPages: allPages,
+                                rotation: 0, thumbnailUrl: pdfMeta.thumbnailUrl, arrayBuffer
+                            });
+                            addedCount++;
+                        } else {
+                            const originalDataUrl = await readDataUrl(file);
+                            if (!originalDataUrl) throw new Error('Foto tidak dapat dibaca oleh browser.');
+                            const imgEl = await loadImageElement(originalDataUrl);
+                            const detectedQuad = autoDetectDocumentQuad(imgEl, 0);
+                            const previewScan = renderPerspectiveScannedDataUrl(
+                                imgEl, 0, detectedQuad, 'natural', 1200, 0.85, defaultEnhance
+                            );
+                            state.items.push({
+                                id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
+                                name: file.name, type: 'image', size: file.size,
+                                totalPages: 1, selectedPages: [1], rotation: 0, orientation: 'auto',
+                                originalDataUrl, quad: detectedQuad, filterMode: 'natural',
+                                removeShadow: true, sharpenText: true, enhanceMode: 'auto',
+                                isScanned: true, thumbnailUrl: previewScan.dataUrl
+                            });
+                            newlyAddedImageIndices.push(state.items.length - 1);
+                            addedCount++;
+                        }
+                    } catch (fileError) {
+                        console.error('Gagal memproses file:', file.name, fileError);
+                        showToast(`Gagal memproses "${file.name}": ${fileError.message || 'format tidak terbaca'}`, 'error');
                     }
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdfMeta = await generatePdfMetadata(arrayBuffer);
-                    const allPages = Array.from({ length: pdfMeta.totalPages }, (_, i) => i + 1);
-
-                    state.items.push({
-                        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
-                        name: file.name,
-                        type: 'pdf',
-                        size: file.size,
-                        totalPages: pdfMeta.totalPages,
-                        selectedPages: allPages,
-                        rotation: 0,
-                        thumbnailUrl: pdfMeta.thumbnailUrl,
-                        arrayBuffer: arrayBuffer
-                    });
-                } else {
-                    const originalDataUrl = await readDataUrl(file);
-                    const imgEl = await loadImageElement(originalDataUrl);
-                    const detectedQuad = autoDetectDocumentQuad(imgEl, 0);
-                    const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'natural', 1200, 0.85, defaultEnhance);
-
-                    state.items.push({
-                        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
-                        name: file.name,
-                        type: 'image',
-                        size: file.size,
-                        totalPages: 1,
-                        selectedPages: [1],
-                        rotation: 0,
-                        orientation: 'auto',
-                        originalDataUrl: originalDataUrl,
-                        quad: detectedQuad,
-                        filterMode: 'natural',
-                        removeShadow: true,
-                        sharpenText: true,
-                        enhanceMode: 'auto',
-                        isScanned: true,
-                        thumbnailUrl: previewScan.dataUrl
-                    });
                 }
-            }
 
-            loadingOverlay.classList.add('hidden'); loadingOverlay.style.display = 'none';
-            fileInput.value = '';
-            cameraInput.value = '';
-            updateUI();
-
-            const newlyAddedImageIndices = [];
-            for (let i = state.items.length - validFiles.length; i < state.items.length; i++) {
-                if (state.items[i] && state.items[i].type === 'image') {
-                    newlyAddedImageIndices.push(i);
+                updateUI();
+                if (newlyAddedImageIndices.length > 0) {
+                    state.cropQueue = newlyAddedImageIndices.slice(1);
+                    openCropModal(newlyAddedImageIndices[0]);
+                } else if (addedCount > 0) {
+                    showToast(`${addedCount} dokumen berhasil dimuat.`, 'success');
                 }
-            }
-
-            if (newlyAddedImageIndices.length > 0) {
-                state.cropQueue = newlyAddedImageIndices.slice(1);
-                openCropModal(newlyAddedImageIndices[0]);
-            } else {
-                showToast(`${validFiles.length} file PDF berhasil dimuat 100% lokal.`, 'success');
+            } catch (error) {
+                console.error('Kesalahan proses unggah:', error);
+                showToast('Terjadi kendala saat memuat dokumen: ' + (error.message || error), 'error');
+            } finally {
+                loadingOverlay.classList.add('hidden');
+                loadingOverlay.style.display = 'none';
+                fileInput.value = '';
+                cameraInput.value = '';
             }
         }
 
         // ================= KAMERA LIVE =================
+        function openNativePicker(input) {
+            if (!input) return;
+            input.value = '';
+            // Dipanggil sinkron dari aksi pengguna agar tidak kehilangan user-activation di iOS.
+            try {
+                if (typeof input.showPicker === 'function') input.showPicker();
+                else input.click();
+            } catch (error) {
+                try { input.click(); }
+                catch (fallbackError) {
+                    console.error('Pemilih file tidak dapat dibuka:', fallbackError);
+                    showToast('Browser tidak dapat membuka galeri/kamera. Coba gunakan Safari atau Chrome terbaru.', 'error');
+                }
+            }
+        }
+
         async function startCameraStream() {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                cameraInput.click();
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isAndroid = /Android/i.test(ua);
+
+            // Di ponsel, input kamera native lebih konsisten daripada membuka stream lalu
+            // mencoba memanggil pemilih file setelah proses async (yang dibatasi iOS).
+            if (isIOS || isAndroid) {
+                openNativePicker(cameraInput);
                 return;
             }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                openNativePicker(cameraInput);
+                return;
+            }
+
             try {
-                if (state.cameraStream) {
-                    state.cameraStream.getTracks().forEach(t => t.stop());
-                }
+                if (state.cameraStream) state.cameraStream.getTracks().forEach(track => track.stop());
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        facingMode: { ideal: state.cameraFacingMode },
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    },
+                    video: { facingMode: { ideal: state.cameraFacingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
                     audio: false
                 });
                 state.cameraStream = stream;
                 cameraVideo.srcObject = stream;
                 cameraModal.classList.remove('hidden');
-            } catch (err) {
-                console.warn('Kamera web tidak tersedia, fallback ke kamera HP:', err);
-                cameraInput.click();
+                try { await cameraVideo.play(); } catch (playError) { console.warn('Video menunggu izin/play:', playError); }
+            } catch (error) {
+                console.warn('Kamera langsung tidak tersedia:', error);
+                showToast('Kamera langsung tidak dapat dibuka. Izinkan akses kamera atau gunakan tombol kamera native.', 'warning');
             }
         }
 
@@ -1934,7 +1966,7 @@
         });
 
         cameraInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) handleFiles(e.target.files);
+            if (e.target.files && e.target.files.length) handleFiles(e.target.files);
         });
 
         // ================= UPDATE UI & DAFTAR FILE =================
@@ -3142,13 +3174,16 @@
         btnSelectFiles.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            fileInput.click();
+            openNativePicker(fileInput);
         });
-        dropZone.addEventListener('click', (e) => { if (e.target.closest('button')) return; fileInput.click(); });
-        btnAddMore.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('click', (e) => {
+            if (e.target.closest('button, input, label')) return;
+            openNativePicker(fileInput);
+        });
+        btnAddMore.addEventListener('click', () => openNativePicker(fileInput));
 
         fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) handleFiles(e.target.files);
+            if (e.target.files && e.target.files.length) handleFiles(e.target.files);
         });
 
         dropZone.addEventListener('dragover', (e) => {
