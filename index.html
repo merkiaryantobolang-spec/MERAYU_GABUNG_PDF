@@ -3,704 +3,666 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Doc Scanner & PDF Merger ( by. Merki Aryanto )</title>
+  <title>Scanner & PDF Merger ( by. Merki Aryanto )</title>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
-      --border: #334155;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      padding: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
     }
-    header {
-      background: var(--panel-2);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+    .app-wrap {
+      max-width: 780px;
+      margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 14px;
     }
-    .brand-title {
+    .topbar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .topbar-title {
       font-size: 1.05rem;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      color: #0f172a;
     }
-    .brand-credit {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--accent);
+    .topbar-title span {
+      color: #0369a1;
+      font-weight: 600;
     }
-    .sub-note {
+    .topbar-sub {
       font-size: 0.8rem;
-      color: var(--muted);
+      color: #475569;
     }
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 18px;
-    }
-    @media (max-width: 960px) {
-      .container { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
     }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1rem;
+    .box-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 10px 0;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-    }
-    .upload-zone {
-      border: 2px dashed #475569;
-      border-radius: 10px;
-      padding: 18px;
-      text-align: center;
-      background: rgba(15, 23, 42, 0.55);
-      margin-bottom: 14px;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    button, select, input[type="text"] {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+    .upload-box {
+      border: 1.5px dashed #64748b;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    input[type="file"] {
+      width: 100%;
       font-size: 0.88rem;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 600px) {
+      .actions {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
     }
-    input[type="text"] {
-      cursor: text;
-      width: 100%;
-    }
-    button:hover:not(:disabled) {
-      border-color: var(--accent);
-    }
+    button:active { transform: scale(0.99); }
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
-    button.primary {
+    button.btn-blue {
       background: #0284c7;
       border-color: #0284c7;
-      font-weight: 600;
+      color: #ffffff;
     }
-    button.success {
-      background: #15803d;
-      border-color: #15803d;
-      font-weight: 600;
+    button.btn-green {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
     }
-    button.danger {
-      background: #991b1b;
-      border-color: #b91c1c;
+    button.btn-red {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
     }
-    .stage-wrap {
-      position: relative;
-      background: #050811;
-      border: 1px solid var(--border);
+    .canvas-area {
+      width: 100%;
+      background: #0f172a;
       border-radius: 10px;
-      overflow: hidden;
-      min-height: 280px;
+      padding: 8px;
       display: flex;
-      align-items: center;
       justify-content: center;
+      align-items: center;
+      min-height: 240px;
+      overflow: hidden;
       touch-action: none;
     }
-    canvas#editorCanvas {
+    canvas#cropCanvas {
       max-width: 100%;
-      max-height: 62vh;
+      height: auto;
       display: block;
+      border-radius: 6px;
     }
-    .status-bar {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .controls-grid {
+    .sliders {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-top: 10px;
     }
-    .control-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+    @media (min-width: 600px) {
+      .sliders {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .slider-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 10px;
     }
-    .control-box label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
+    .slider-card label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
       margin-bottom: 6px;
+    }
+    .slider-card input[type="range"] {
+      width: 100%;
+    }
+    .status {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+    .pdf-meta {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 600px) {
+      .pdf-meta {
+        grid-template-columns: 160px 1fr;
+      }
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
     }
     .page-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 300px;
-      overflow-y: auto;
-      margin: 12px 0;
+      gap: 6px;
+      margin: 10px 0;
     }
-    .page-item {
+    .page-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
       padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
       font-size: 0.84rem;
     }
-    .page-item.active {
-      border-color: var(--accent);
+    .page-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
     }
-    .pdf-preview-box {
-      margin-top: 14px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+    .page-btns button {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+    }
+    .preview-box {
+      margin-top: 10px;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
+      background: #f8fafc;
       padding: 10px;
-    }
-    #pdfPreviewContainer {
-      max-height: 460px;
+      max-height: 420px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
       align-items: center;
-      padding: 6px;
     }
-    #pdfPreviewContainer canvas {
+    .preview-box canvas {
       max-width: 100%;
-      border: 1px solid #475569;
-      background: #fff;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <div class="brand-title">
-        <span>Smart Doc Scanner & PDF Merger</span>
-        <span class="brand-credit">( by. Merki Aryanto )</span>
+  <div class="app-wrap">
+    <header class="topbar">
+      <div class="topbar-title">
+        Pemindai Dokumen & Gabung PDF <span>( by. Merki Aryanto )</span>
       </div>
-      <div class="sub-note">100% Pemrosesan Lokal di Browser (Tanpa API Eksternal) • Auto Fokus Crop • Hapus Bayangan • Undo/Redo</div>
-    </div>
-    <div class="btn-row" style="margin:0;">
-      <button id="undoBtn" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
-      <button id="redoBtn" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
-    </div>
-  </header>
+      <div class="topbar-sub">
+        Lokal di browser (tanpa API) • Fokus crop & geser sudut • Undo/Redo • Hapus bayangan & putih alami
+      </div>
+    </header>
 
-  <main class="container">
-    <!-- KIRI: EDITOR FOTO / AUTO CROP / SHADOW REMOVAL -->
-    <section class="card">
-      <h2>
-        <span>1. Pemindai & Fokus Crop Otomatis</span>
-        <span class="sub-note" id="historyInfo">Riwayat: 0/0</span>
-      </h2>
+    <section class="box">
+      <div class="box-title">
+        <span>1. Unggah & Atur Crop / Bayangan</span>
+        <span id="stepCounter" style="font-size:0.78rem;color:#475569;">Riwayat: 0</span>
+      </div>
 
-      <div class="upload-zone">
+      <div class="upload-box">
         <input type="file" id="fileInput" accept="image/*,application/pdf" multiple />
-        <div class="sub-note" style="margin-top:6px;">
-          Pilih foto kertas/dokumen atau file PDF. Foto langsung masuk ke layar crop & penyempurnaan.
+      </div>
+
+      <div class="actions">
+        <button id="undoBtn" disabled>↶ Undo</button>
+        <button id="redoBtn" disabled>↷ Redo</button>
+        <button id="autoCropBtn" class="btn-blue" disabled>Auto Fokus Crop</button>
+        <button id="cleanBtn" class="btn-green" disabled>Crop & Bersihkan</button>
+      </div>
+
+      <div class="actions">
+        <button id="rotLeftBtn" disabled>↺ Kiri 90°</button>
+        <button id="rotRightBtn" disabled>↻ Kanan 90°</button>
+        <button id="resetBtn" disabled>Reset Foto</button>
+        <button id="addPageBtn" class="btn-blue" disabled>+ Masuk ke PDF</button>
+      </div>
+
+      <div class="canvas-area">
+        <canvas id="cropCanvas" width="400" height="260"></canvas>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-card">
+          <label for="shadowRange">
+            <span>Hapus Bayangan & Putih Kertas</span>
+            <span id="shadowLabel">75%</span>
+          </label>
+          <input type="range" id="shadowRange" min="0" max="100" value="75" />
+        </div>
+        <div class="slider-card">
+          <label for="colorKeepRange">
+            <span>Jaga Warna Asli (Merah/Biru/Dll)</span>
+            <span id="colorKeepLabel">85%</span>
+          </label>
+          <input type="range" id="colorKeepRange" min="0" max="100" value="85" />
         </div>
       </div>
 
-      <div class="btn-row">
-        <button id="autoDetectBtn" class="primary" disabled>✨ Auto Deteksi & Fokus Crop</button>
-        <button id="applyEnhanceBtn" class="success" disabled>🧹 Terapkan Crop & Bersihkan Bayangan</button>
-        <button id="rotateLeftBtn" disabled>↺ Putar -90°</button>
-        <button id="rotateRightBtn" disabled>↻ Putar +90°</button>
-        <button id="resetOriginalBtn" disabled>↩ Reset Asli</button>
-      </div>
-
-      <div class="controls-grid">
-        <div class="control-box">
-          <label for="scanMode">Mode Pindai & Warna</label>
-          <select id="scanMode">
-            <option value="natural_paper" selected>Natural Paper (Putih Bersih, Merah Natural)</option>
-            <option value="clean_doc">Clean Document (Teks Tajam, Merah Terjaga)</option>
-            <option value="soft_scan">Soft Scan (Minimalis, Serat Kertas Alami)</option>
-          </select>
-        </div>
-        <div class="control-box">
-          <label for="shadowStrength">Kekuatan Hapus Bayangan: <span id="shadowVal">75%</span></label>
-          <input type="range" id="shadowStrength" min="0" max="100" value="75" style="width:100%;" />
-        </div>
-        <div class="control-box">
-          <label for="redProtect">Proteksi Warna Merah: <span id="redVal">85%</span></label>
-          <input type="range" id="redProtect" min="0" max="100" value="85" style="width:100%;" />
-        </div>
-      </div>
-
-      <div class="stage-wrap">
-        <canvas id="editorCanvas"></canvas>
-      </div>
-
-      <div class="status-bar">
-        <span id="statusText">Siap. Silakan unggah foto dokumen atau PDF.</span>
-        <span id="cropCoords" class="sub-note">Crop: -</span>
-      </div>
+      <div class="status" id="statusMsg">Pilih foto dokumen atau PDF untuk langsung mulai crop.</div>
     </section>
 
-    <!-- KANAN: SUSUNAN HALAMAN, NAMA FILE, & PRATINJAU PDF -->
-    <section class="card">
-      <h2>
-        <span>2. Susunan PDF & Pratinjau Langsung</span>
-        <span class="sub-note" id="pageCountLabel">0 halaman</span>
-      </h2>
+    <section class="box">
+      <div class="box-title">
+        <span>2. Susun Halaman, Pratinjau & Unduh PDF</span>
+        <span id="pageCount" style="font-size:0.78rem;color:#475569;">0 halaman</span>
+      </div>
 
-      <div class="controls-grid">
-        <div class="control-box">
-          <label for="paperSize">Ukuran Kertas PDF</label>
-          <select id="paperSize">
-            <option value="A4" selected>A4 (210 × 297 mm)</option>
-            <option value="Letter">Letter (215.9 × 279.4 mm)</option>
-            <option value="F4">F4 / Folio (215 × 330 mm)</option>
+      <div class="pdf-meta">
+        <div>
+          <select id="paperSelect">
+            <option value="A4" selected>Kertas A4</option>
+            <option value="Letter">Kertas Letter</option>
+            <option value="F4">Kertas F4</option>
           </select>
         </div>
-        <div class="control-box">
-          <label for="outputFilename">Nama File Keluaran (.pdf)</label>
-          <input type="text" id="outputFilename" value="dokumen-lamaran-merki" />
+        <div>
+          <input type="text" id="fileNameInput" value="dokumen-gabungan" placeholder="Nama file PDF..." />
         </div>
       </div>
 
-      <div class="btn-row">
-        <button id="addCurrentToPdfBtn" class="primary" disabled>+ Masukkan Hasil Aktif ke PDF</button>
-        <button id="buildPreviewBtn" class="success" disabled>👁 Pratinjau PDF Langsung</button>
-        <button id="downloadPdfBtn" class="success" disabled>⬇ Unduh PDF</button>
+      <div class="actions" style="grid-template-columns: 1fr 1fr;">
+        <button id="previewPdfBtn" class="btn-blue" disabled>Pratinjau PDF</button>
+        <button id="downloadPdfBtn" class="btn-green" disabled>Unduh PDF</button>
       </div>
 
       <div class="page-list" id="pageList">
-        <div class="sub-note">Belum ada halaman di daftar PDF.</div>
+        <div style="font-size:0.82rem;color:#64748b;">Belum ada halaman PDF.</div>
       </div>
 
-      <div class="pdf-preview-box">
-        <div class="sub-note" style="margin-bottom:8px;">Pratinjau PDF (render langsung di browser sebelum/saat unduh):</div>
-        <div id="pdfPreviewContainer">
-          <span class="sub-note">Pratinjau akan muncul di sini.</span>
-        </div>
+      <div class="preview-box" id="previewBox">
+        <span style="font-size:0.82rem;color:#64748b;">Pratinjau PDF akan tampil di sini.</span>
       </div>
     </section>
-  </main>
+  </div>
 
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    const state = {
-      workingCanvas: document.createElement("canvas"),
-      originalCanvas: document.createElement("canvas"),
-      hasImage: false,
-      cropRect: { x: 0.08, y: 0.08, w: 0.84, h: 0.84 }, // rasio ternormalisasi 0..1
-      draggingHandle: null,
-      history: [],
-      historyIndex: -1,
-      pdfPages: [], // { title, dataUrl, width, height }
-      lastPdfBytes: null
-    };
-
-    const els = {
+    const ui = {
       fileInput: document.getElementById("fileInput"),
-      editorCanvas: document.getElementById("editorCanvas"),
-      statusText: document.getElementById("statusText"),
-      cropCoords: document.getElementById("cropCoords"),
-      historyInfo: document.getElementById("historyInfo"),
+      cropCanvas: document.getElementById("cropCanvas"),
       undoBtn: document.getElementById("undoBtn"),
       redoBtn: document.getElementById("redoBtn"),
-      autoDetectBtn: document.getElementById("autoDetectBtn"),
-      applyEnhanceBtn: document.getElementById("applyEnhanceBtn"),
-      rotateLeftBtn: document.getElementById("rotateLeftBtn"),
-      rotateRightBtn: document.getElementById("rotateRightBtn"),
-      resetOriginalBtn: document.getElementById("resetOriginalBtn"),
-      scanMode: document.getElementById("scanMode"),
-      shadowStrength: document.getElementById("shadowStrength"),
-      shadowVal: document.getElementById("shadowVal"),
-      redProtect: document.getElementById("redProtect"),
-      redVal: document.getElementById("redVal"),
-      paperSize: document.getElementById("paperSize"),
-      outputFilename: document.getElementById("outputFilename"),
-      addCurrentToPdfBtn: document.getElementById("addCurrentToPdfBtn"),
-      buildPreviewBtn: document.getElementById("buildPreviewBtn"),
+      autoCropBtn: document.getElementById("autoCropBtn"),
+      cleanBtn: document.getElementById("cleanBtn"),
+      rotLeftBtn: document.getElementById("rotLeftBtn"),
+      rotRightBtn: document.getElementById("rotRightBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      addPageBtn: document.getElementById("addPageBtn"),
+      shadowRange: document.getElementById("shadowRange"),
+      shadowLabel: document.getElementById("shadowLabel"),
+      colorKeepRange: document.getElementById("colorKeepRange"),
+      colorKeepLabel: document.getElementById("colorKeepLabel"),
+      statusMsg: document.getElementById("statusMsg"),
+      stepCounter: document.getElementById("stepCounter"),
+      paperSelect: document.getElementById("paperSelect"),
+      fileNameInput: document.getElementById("fileNameInput"),
+      previewPdfBtn: document.getElementById("previewPdfBtn"),
       downloadPdfBtn: document.getElementById("downloadPdfBtn"),
       pageList: document.getElementById("pageList"),
-      pageCountLabel: document.getElementById("pageCountLabel"),
-      pdfPreviewContainer: document.getElementById("pdfPreviewContainer")
+      pageCount: document.getElementById("pageCount"),
+      previewBox: document.getElementById("previewBox")
     };
 
-    function setStatus(msg) {
-      els.statusText.textContent = msg;
+    const app = {
+      orig: document.createElement("canvas"),
+      work: document.createElement("canvas"),
+      loaded: false,
+      crop: { x: 0.08, y: 0.08, w: 0.84, h: 0.84 },
+      dragMode: null,
+      dragStart: null,
+      history: [],
+      histIdx: -1,
+      pages: [],
+      pdfBytes: null
+    };
+
+    function say(msg) {
+      ui.statusMsg.textContent = msg;
     }
 
-    function updateButtons() {
-      const hasImg = state.hasImage;
-      els.autoDetectBtn.disabled = !hasImg;
-      els.applyEnhanceBtn.disabled = !hasImg;
-      els.rotateLeftBtn.disabled = !hasImg;
-      els.rotateRightBtn.disabled = !hasImg;
-      els.resetOriginalBtn.disabled = !hasImg;
-      els.addCurrentToPdfBtn.disabled = !hasImg;
+    function syncUI() {
+      const ok = app.loaded;
+      ui.autoCropBtn.disabled = !ok;
+      ui.cleanBtn.disabled = !ok;
+      ui.rotLeftBtn.disabled = !ok;
+      ui.rotRightBtn.disabled = !ok;
+      ui.resetBtn.disabled = !ok;
+      ui.addPageBtn.disabled = !ok;
 
-      els.undoBtn.disabled = state.historyIndex <= 0;
-      els.redoBtn.disabled = state.historyIndex >= state.history.length - 1;
-      els.historyInfo.textContent = `Riwayat: ${Math.max(0, state.historyIndex + 1)}/${state.history.length}`;
+      ui.undoBtn.disabled = app.histIdx <= 0;
+      ui.redoBtn.disabled = app.histIdx >= app.history.length - 1;
+      ui.stepCounter.textContent = `Riwayat: ${app.histIdx + 1}/${app.history.length}`;
 
-      const hasPages = state.pdfPages.length > 0;
-      els.buildPreviewBtn.disabled = !hasPages;
-      els.downloadPdfBtn.disabled = !hasPages;
-      els.pageCountLabel.textContent = `${state.pdfPages.length} halaman`;
+      const hasP = app.pages.length > 0;
+      ui.previewPdfBtn.disabled = !hasP;
+      ui.downloadPdfBtn.disabled = !hasP;
+      ui.pageCount.textContent = `${app.pages.length} halaman`;
     }
 
-    function pushHistory(label = "Perubahan") {
-      if (!state.hasImage) return;
-      const snap = {
-        label,
-        dataUrl: state.workingCanvas.toDataURL("image/jpeg", 0.92),
-        cropRect: { ...state.cropRect }
+    function saveHist(note) {
+      if (!app.loaded) return;
+      const item = {
+        note,
+        img: app.work.toDataURL("image/jpeg", 0.9),
+        crop: { ...app.crop }
       };
-      state.history = state.history.slice(0, state.historyIndex + 1);
-      state.history.push(snap);
-      state.historyIndex = state.history.length - 1;
-      updateButtons();
+      app.history = app.history.slice(0, app.histIdx + 1);
+      app.history.push(item);
+      app.histIdx = app.history.length - 1;
+      syncUI();
     }
 
-    function restoreSnapshot(snap) {
+    function loadHist(item) {
       const img = new Image();
       img.onload = () => {
-        state.workingCanvas.width = img.width;
-        state.workingCanvas.height = img.height;
-        state.workingCanvas.getContext("2d").drawImage(img, 0, 0);
-        state.cropRect = { ...snap.cropRect };
-        renderEditorStage();
-        updateButtons();
-        setStatus(`Riwayat dipulihkan: ${snap.label}`);
+        app.work.width = img.width;
+        app.work.height = img.height;
+        app.work.getContext("2d").drawImage(img, 0, 0);
+        app.crop = { ...item.crop };
+        drawStage();
+        syncUI();
+        say(`Undo/Redo: ${item.note}`);
       };
-      img.src = snap.dataUrl;
+      img.src = item.img;
     }
 
-    function undo() {
-      if (state.historyIndex > 0) {
-        state.historyIndex--;
-        restoreSnapshot(state.history[state.historyIndex]);
+    ui.undoBtn.onclick = () => {
+      if (app.histIdx > 0) {
+        app.histIdx--;
+        loadHist(app.history[app.histIdx]);
       }
-    }
+    };
 
-    function redo() {
-      if (state.historyIndex < state.history.length - 1) {
-        state.historyIndex++;
-        restoreSnapshot(state.history[state.historyIndex]);
+    ui.redoBtn.onclick = () => {
+      if (app.histIdx < app.history.length - 1) {
+        app.histIdx++;
+        loadHist(app.history[app.histIdx]);
       }
+    };
+
+    ui.shadowRange.oninput = () => {
+      ui.shadowLabel.textContent = `${ui.shadowRange.value}%`;
+    };
+    ui.colorKeepRange.oninput = () => {
+      ui.colorKeepLabel.textContent = `${ui.colorKeepRange.value}%`;
+    };
+
+    function setPhoto(canvas, name) {
+      app.orig.width = canvas.width;
+      app.orig.height = canvas.height;
+      app.orig.getContext("2d").drawImage(canvas, 0, 0);
+
+      app.work.width = canvas.width;
+      app.work.height = canvas.height;
+      app.work.getContext("2d").drawImage(canvas, 0, 0);
+
+      app.loaded = true;
+      app.history = [];
+      app.histIdx = -1;
+      runAutoFocus(false);
+      saveHist(`Buka ${name}`);
+      say(`Foto "${name}" siap di-crop. Geser titik sudut bila perlu.`);
     }
 
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
-        e.preventDefault();
-        undo();
-      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
-        e.preventDefault();
-        redo();
-      }
-    });
+    function runAutoFocus(notify = true) {
+      if (!app.loaded) return;
+      const w = app.work.width;
+      const h = app.work.height;
+      const sw = 200;
+      const sh = Math.max(100, Math.round((h / w) * sw));
 
-    els.undoBtn.addEventListener("click", undo);
-    els.redoBtn.addEventListener("click", redo);
+      const t = document.createElement("canvas");
+      t.width = sw;
+      t.height = sh;
+      const tctx = t.getContext("2d");
+      tctx.drawImage(app.work, 0, 0, sw, sh);
+      const d = tctx.getImageData(0, 0, sw, sh).data;
 
-    els.shadowStrength.addEventListener("input", () => {
-      els.shadowVal.textContent = `${els.shadowStrength.value}%`;
-    });
-    els.redProtect.addEventListener("input", () => {
-      els.redVal.textContent = `${els.redProtect.value}%`;
-    });
+      const rowE = new Float32Array(sh);
+      const colE = new Float32Array(sw);
 
-    function loadCanvasToEditor(srcCanvas, title = "Gambar") {
-      state.originalCanvas.width = srcCanvas.width;
-      state.originalCanvas.height = srcCanvas.height;
-      state.originalCanvas.getContext("2d").drawImage(srcCanvas, 0, 0);
-
-      state.workingCanvas.width = srcCanvas.width;
-      state.workingCanvas.height = srcCanvas.height;
-      state.workingCanvas.getContext("2d").drawImage(srcCanvas, 0, 0);
-
-      state.hasImage = true;
-      state.history = [];
-      state.historyIndex = -1;
-      autoDetectPaperAndFocus(false);
-      pushHistory(`Muat ${title}`);
-    }
-
-    // Deteksi tepi kertas & area fokus konten secara lokal (tanpa API)
-    function autoDetectPaperAndFocus(showMsg = true) {
-      if (!state.hasImage) return;
-      const w = state.workingCanvas.width;
-      const h = state.workingCanvas.height;
-      const sampleW = 240;
-      const sampleH = Math.max(120, Math.round((h / w) * sampleW));
-
-      const tmp = document.createElement("canvas");
-      tmp.width = sampleW;
-      tmp.height = sampleH;
-      const tctx = tmp.getContext("2d");
-      tctx.drawImage(state.workingCanvas, 0, 0, sampleW, sampleH);
-      const data = tctx.getImageData(0, 0, sampleW, sampleH).data;
-
-      // Hitung aktivitas gradien & kecerahan per baris/kolom untuk mengabaikan latar gelap/lantai di pinggir
-      const rowScore = new Float32Array(sampleH);
-      const colScore = new Float32Array(sampleW);
-
-      for (let y = 1; y < sampleH - 1; y++) {
-        for (let x = 1; x < sampleW - 1; x++) {
-          const i = (y * sampleW + x) * 4;
-          const ix = (y * sampleW + (x + 1)) * 4;
-          const iy = ((y + 1) * sampleW + x) * 4;
-
-          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          const gx = Math.abs(data[ix] - data[i]) + Math.abs(data[ix + 1] - data[i + 1]) + Math.abs(data[ix + 2] - data[i + 2]);
-          const gy = Math.abs(data[iy] - data[i]) + Math.abs(data[iy + 1] - data[i + 1]) + Math.abs(data[iy + 2] - data[i + 2]);
-
-          // Kertas cenderung lebih cerah dan memiliki struktur tepi/teks
-          const s = (lum > 115 ? (lum - 115) / 140 : 0.1) + (gx + gy) / 180;
-          rowScore[y] += s;
-          colScore[x] += s;
+      for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+          const i = (y * sw + x) * 4;
+          const ix = (y * sw + (x + 1)) * 4;
+          const iy = ((y + 1) * sw + x) * 4;
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const edge =
+            Math.abs(d[ix] - d[i]) + Math.abs(d[ix + 1] - d[i + 1]) + Math.abs(d[ix + 2] - d[i + 2]) +
+            Math.abs(d[iy] - d[i]) + Math.abs(d[iy + 1] - d[i + 1]) + Math.abs(d[iy + 2] - d[i + 2]);
+          const val = (lum > 110 ? (lum - 110) / 145 : 0.1) + edge / 220;
+          rowE[y] += val;
+          colE[x] += val;
         }
       }
 
-      const maxR = Math.max(...rowScore, 1);
-      const maxC = Math.max(...colScore, 1);
-      const threshR = maxR * 0.28;
-      const threshC = maxC * 0.28;
+      const rCut = Math.max(...rowE, 1) * 0.26;
+      const cCut = Math.max(...colE, 1) * 0.26;
 
-      let top = 0, bottom = sampleH - 1, left = 0, right = sampleW - 1;
-      while (top < sampleH * 0.35 && rowScore[top] < threshR) top++;
-      while (bottom > sampleH * 0.65 && rowScore[bottom] < threshR) bottom--;
-      while (left < sampleW * 0.35 && colScore[left] < threshC) left++;
-      while (right > sampleW * 0.65 && colScore[right] < threshC) right--;
+      let top = 0, bot = sh - 1, left = 0, right = sw - 1;
+      while (top < sh * 0.35 && rowE[top] < rCut) top++;
+      while (bot > sh * 0.65 && rowE[bot] < rCut) bot--;
+      while (left < sw * 0.35 && colE[left] < cCut) left++;
+      while (right > sw * 0.65 && colE[right] < cCut) right--;
 
-      // Sedikit padding agar tepi kertas/teks tidak terpotong terlalu mepet
-      const padX = 0.02;
-      const padY = 0.02;
-      const x0 = Math.max(0, left / sampleW - padX);
-      const y0 = Math.max(0, top / sampleH - padY);
-      const x1 = Math.min(1, (right + 1) / sampleW + padX);
-      const y1 = Math.min(1, (bottom + 1) / sampleH + padY);
+      const pad = 0.02;
+      const x0 = Math.max(0, left / sw - pad);
+      const y0 = Math.max(0, top / sh - pad);
+      const x1 = Math.min(1, (right + 1) / sw + pad);
+      const y1 = Math.min(1, (bot + 1) / sh + pad);
 
-      state.cropRect = {
+      app.crop = {
         x: x0,
         y: y0,
-        w: Math.max(0.2, x1 - x0),
-        h: Math.max(0.2, y1 - y0)
+        w: Math.max(0.15, x1 - x0),
+        h: Math.max(0.15, y1 - y0)
       };
-
-      renderEditorStage();
-      if (showMsg) {
-        setStatus("Auto deteksi & fokus crop selesai. Geser titik sudut jika ingin menyesuaikan lebih presisi.");
-      }
+      drawStage();
+      if (notify) say("Area fokus crop otomatis diperbarui.");
     }
 
-    function getHandles(cw, ch) {
-      const rx = state.cropRect.x * cw;
-      const ry = state.cropRect.y * ch;
-      const rw = state.cropRect.w * cw;
-      const rh = state.cropRect.h * ch;
+    function corners(cw, ch) {
+      const x = app.crop.x * cw;
+      const y = app.crop.y * ch;
+      const w = app.crop.w * cw;
+      const h = app.crop.h * ch;
       return {
-        tl: { x: rx, y: ry },
-        tr: { x: rx + rw, y: ry },
-        bl: { x: rx, y: ry + rh },
-        br: { x: rx + rw, y: ry + rh }
+        tl: { x, y },
+        tr: { x: x + w, y },
+        bl: { x, y: y + h },
+        br: { x: x + w, y: y + h }
       };
     }
 
-    function renderEditorStage() {
-      const ctx = els.editorCanvas.getContext("2d");
-      if (!state.hasImage) {
-        els.editorCanvas.width = 480;
-        els.editorCanvas.height = 280;
-        ctx.fillStyle = "#0b1220";
-        ctx.fillRect(0, 0, 480, 280);
+    function drawStage() {
+      const ctx = ui.cropCanvas.getContext("2d");
+      if (!app.loaded) {
+        ui.cropCanvas.width = 400;
+        ui.cropCanvas.height = 240;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, 400, 240);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "14px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Unggah foto dokumen untuk mulai crop", 200, 125);
         return;
       }
 
-      const maxDispW = 720;
-      const maxDispH = Math.round(window.innerHeight * 0.6);
-      const scale = Math.min(maxDispW / state.workingCanvas.width, maxDispH / state.workingCanvas.height, 1);
+      const maxW = Math.min(720, window.innerWidth - 52);
+      const maxH = Math.round(window.innerHeight * 0.55);
+      const sc = Math.min(maxW / app.work.width, maxH / app.work.height, 1);
 
-      const cw = Math.max(180, Math.round(state.workingCanvas.width * scale));
-      const ch = Math.max(180, Math.round(state.workingCanvas.height * scale));
-      els.editorCanvas.width = cw;
-      els.editorCanvas.height = ch;
+      const cw = Math.max(160, Math.round(app.work.width * sc));
+      const ch = Math.max(160, Math.round(app.work.height * sc));
+      ui.cropCanvas.width = cw;
+      ui.cropCanvas.height = ch;
 
-      ctx.clearRect(0, 0, cw, ch);
-      ctx.drawImage(state.workingCanvas, 0, 0, cw, ch);
+      ctx.drawImage(app.work, 0, 0, cw, ch);
 
-      const rx = state.cropRect.x * cw;
-      const ry = state.cropRect.y * ch;
-      const rw = state.cropRect.w * cw;
-      const rh = state.cropRect.h * ch;
+      const x = app.crop.x * cw;
+      const y = app.crop.y * ch;
+      const w = app.crop.w * cw;
+      const h = app.crop.h * ch;
 
-      // Gelapkan area di luar crop
-      ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
-      ctx.fillRect(0, 0, cw, ry);
-      ctx.fillRect(0, ry + rh, cw, ch - (ry + rh));
-      ctx.fillRect(0, ry, rx, rh);
-      ctx.fillRect(rx + rw, ry, cw - (rx + rw), rh);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.5)";
+      ctx.fillRect(0, 0, cw, y);
+      ctx.fillRect(0, y + h, cw, ch - (y + h));
+      ctx.fillRect(0, y, x, h);
+      ctx.fillRect(x + w, y, cw - (x + w), h);
 
-      // Bingkai crop
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
-      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.strokeRect(x, y, w, h);
 
-      // Handle sudut
-      const handles = getHandles(cw, ch);
-      Object.values(handles).forEach((pt) => {
+      Object.values(corners(cw, ch)).forEach((pt) => {
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#0284c7";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
-
-      els.cropCoords.textContent = `Crop: ${Math.round(state.cropRect.x * 100)}%, ${Math.round(state.cropRect.y * 100)}% (${Math.round(state.cropRect.w * 100)}%×${Math.round(state.cropRect.h * 100)}%)`;
     }
 
-    function getPointerPos(e) {
-      const rect = els.editorCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    function ptr(e) {
+      const rect = ui.cropCanvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
       return {
-        x: ((clientX - rect.left) / rect.width) * els.editorCanvas.width,
-        y: ((clientY - rect.top) / rect.height) * els.editorCanvas.height
+        x: ((cx - rect.left) / rect.width) * ui.cropCanvas.width,
+        y: ((cy - rect.top) / rect.height) * ui.cropCanvas.height
       };
     }
 
-    function onPointerDown(e) {
-      if (!state.hasImage) return;
-      const p = getPointerPos(e);
-      const handles = getHandles(els.editorCanvas.width, els.editorCanvas.height);
-      for (const [key, pt] of Object.entries(handles)) {
-        if (Math.hypot(p.x - pt.x, p.y - pt.y) <= 18) {
-          state.draggingHandle = key;
+    function down(e) {
+      if (!app.loaded) return;
+      const p = ptr(e);
+      const pts = corners(ui.cropCanvas.width, ui.cropCanvas.height);
+      for (const [k, pt] of Object.entries(pts)) {
+        if (Math.hypot(p.x - pt.x, p.y - pt.y) <= 22) {
+          app.dragMode = k;
           return;
         }
       }
-      const rx = state.cropRect.x * els.editorCanvas.width;
-      const ry = state.cropRect.y * els.editorCanvas.height;
-      const rw = state.cropRect.w * els.editorCanvas.width;
-      const rh = state.cropRect.h * els.editorCanvas.height;
-      if (p.x >= rx && p.x <= rx + rw && p.y >= ry && p.y <= ry + rh) {
-        state.draggingHandle = "move";
-        state.dragStart = {
-          nx: p.x / els.editorCanvas.width,
-          ny: p.y / els.editorCanvas.height,
-          orig: { ...state.cropRect }
+      const x = app.crop.x * ui.cropCanvas.width;
+      const y = app.crop.y * ui.cropCanvas.height;
+      const w = app.crop.w * ui.cropCanvas.width;
+      const h = app.crop.h * ui.cropCanvas.height;
+      if (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h) {
+        app.dragMode = "move";
+        app.dragStart = {
+          nx: p.x / ui.cropCanvas.width,
+          ny: p.y / ui.cropCanvas.height,
+          c: { ...app.crop }
         };
       }
     }
 
-    function onPointerMove(e) {
-      if (!state.draggingHandle || !state.hasImage) return;
+    function move(e) {
+      if (!app.dragMode || !app.loaded) return;
       e.preventDefault();
-      const p = getPointerPos(e);
-      const nx = Math.max(0, Math.min(1, p.x / els.editorCanvas.width));
-      const ny = Math.max(0, Math.min(1, p.y / els.editorCanvas.height));
-      const r = state.cropRect;
-      const minSize = 0.08;
+      const p = ptr(e);
+      const nx = Math.max(0, Math.min(1, p.x / ui.cropCanvas.width));
+      const ny = Math.max(0, Math.min(1, p.y / ui.cropCanvas.height));
+      const c = app.crop;
+      const min = 0.08;
 
-      if (state.draggingHandle === "move" && state.dragStart) {
-        const dx = nx - state.dragStart.nx;
-        const dy = ny - state.dragStart.ny;
-        r.x = Math.max(0, Math.min(1 - r.w, state.dragStart.orig.x + dx));
-        r.y = Math.max(0, Math.min(1 - r.h, state.dragStart.orig.y + dy));
-      } else if (state.draggingHandle === "tl") {
-        const maxX = r.x + r.w - minSize;
-        const maxY = r.y + r.h - minSize;
-        const newX = Math.min(nx, maxX);
-        const newY = Math.min(ny, maxY);
-        r.w = r.x + r.w - newX;
-        r.h = r.y + r.h - newY;
-        r.x = newX;
-        r.y = newY;
-      } else if (state.draggingHandle === "tr") {
-        const maxY = r.y + r.h - minSize;
-        const newY = Math.min(ny, maxY);
-        r.w = Math.max(minSize, nx - r.x);
-        r.h = r.y + r.h - newY;
-        r.y = newY;
-      } else if (state.draggingHandle === "bl") {
-        const maxX = r.x + r.w - minSize;
-        const newX = Math.min(nx, maxX);
-        r.w = r.x + r.w - newX;
-        r.h = Math.max(minSize, ny - r.y);
-        r.x = newX;
-      } else if (state.draggingHandle === "br") {
-        r.w = Math.max(minSize, nx - r.x);
-        r.h = Math.max(minSize, ny - r.y);
+      if (app.dragMode === "move" && app.dragStart) {
+        c.x = Math.max(0, Math.min(1 - c.w, app.dragStart.c.x + (nx - app.dragStart.nx)));
+        c.y = Math.max(0, Math.min(1 - c.h, app.dragStart.c.y + (ny - app.dragStart.ny)));
+      } else if (app.dragMode === "tl") {
+        const mx = c.x + c.w - min, my = c.y + c.h - min;
+        const x2 = Math.min(nx, mx), y2 = Math.min(ny, my);
+        c.w = c.x + c.w - x2; c.h = c.y + c.h - y2; c.x = x2; c.y = y2;
+      } else if (app.dragMode === "tr") {
+        const my = c.y + c.h - min;
+        const y2 = Math.min(ny, my);
+        c.w = Math.max(min, nx - c.x); c.h = c.y + c.h - y2; c.y = y2;
+      } else if (app.dragMode === "bl") {
+        const mx = c.x + c.w - min;
+        const x2 = Math.min(nx, mx);
+        c.w = c.x + c.w - x2; c.h = Math.max(min, ny - c.y); c.x = x2;
+      } else if (app.dragMode === "br") {
+        c.w = Math.max(min, nx - c.x); c.h = Math.max(min, ny - c.y);
       }
-      renderEditorStage();
+      drawStage();
     }
 
-    function onPointerUp() {
-      if (state.draggingHandle) {
-        state.draggingHandle = null;
-        state.dragStart = null;
-        pushHistory("Sesuaikan area crop");
+    function up() {
+      if (app.dragMode) {
+        app.dragMode = null;
+        app.dragStart = null;
+        saveHist("Atur crop");
       }
     }
 
-    els.editorCanvas.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("mousemove", onPointerMove);
-    window.addEventListener("mouseup", onPointerUp);
-    els.editorCanvas.addEventListener("touchstart", onPointerDown, { passive: false });
-    window.addEventListener("touchmove", onPointerMove, { passive: false });
-    window.addEventListener("touchend", onPointerUp);
+    ui.cropCanvas.addEventListener("mousedown", down);
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+    ui.cropCanvas.addEventListener("touchstart", down, { passive: false });
+    window.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", up);
 
-    function rotateWorking(deg) {
-      if (!state.hasImage) return;
-      const src = state.workingCanvas;
+    function rotateImg(deg) {
+      if (!app.loaded) return;
+      const src = app.work;
       const dst = document.createElement("canvas");
-      const rad = (deg * Math.PI) / 180;
       if (Math.abs(deg) === 90) {
         dst.width = src.height;
         dst.height = src.width;
@@ -710,334 +672,292 @@
       }
       const ctx = dst.getContext("2d");
       ctx.translate(dst.width / 2, dst.height / 2);
-      ctx.rotate(rad);
+      ctx.rotate((deg * Math.PI) / 180);
       ctx.drawImage(src, -src.width / 2, -src.height / 2);
 
-      state.workingCanvas.width = dst.width;
-      state.workingCanvas.height = dst.height;
-      state.workingCanvas.getContext("2d").drawImage(dst, 0, 0);
-      state.cropRect = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
-      renderEditorStage();
-      pushHistory(`Putar ${deg > 0 ? "+" : ""}${deg}°`);
+      app.work.width = dst.width;
+      app.work.height = dst.height;
+      app.work.getContext("2d").drawImage(dst, 0, 0);
+      app.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      drawStage();
+      saveHist(`Putar ${deg}°`);
     }
 
-    els.rotateLeftBtn.addEventListener("click", () => rotateWorking(-90));
-    els.rotateRightBtn.addEventListener("click", () => rotateWorking(90));
-    els.resetOriginalBtn.addEventListener("click", () => {
-      if (!state.hasImage) return;
-      state.workingCanvas.width = state.originalCanvas.width;
-      state.workingCanvas.height = state.originalCanvas.height;
-      state.workingCanvas.getContext("2d").drawImage(state.originalCanvas, 0, 0);
-      state.cropRect = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
-      renderEditorStage();
-      pushHistory("Reset ke foto asli");
-    });
+    ui.rotLeftBtn.onclick = () => rotateImg(-90);
+    ui.rotRightBtn.onclick = () => rotateImg(90);
+    ui.resetBtn.onclick = () => {
+      if (!app.loaded) return;
+      app.work.width = app.orig.width;
+      app.work.height = app.orig.height;
+      app.work.getContext("2d").drawImage(app.orig, 0, 0);
+      app.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      drawStage();
+      saveHist("Reset foto");
+    };
 
-    // Crop + Hapus Bayangan + Pemutihan Kertas dengan proteksi warna merah
-    async function applyCropAndClean() {
-      if (!state.hasImage) return;
-      setStatus("Memproses crop, penghapusan bayangan, dan pemutihan kertas secara lokal...");
-      await new Promise((r) => setTimeout(r, 30));
+    ui.autoCropBtn.onclick = () => runAutoFocus(true);
 
-      const sx = Math.max(0, Math.round(state.cropRect.x * state.workingCanvas.width));
-      const sy = Math.max(0, Math.round(state.cropRect.y * state.workingCanvas.height));
-      const sw = Math.max(20, Math.round(state.cropRect.w * state.workingCanvas.width));
-      const sh = Math.max(20, Math.round(state.cropRect.h * state.workingCanvas.height));
+    ui.cleanBtn.onclick = async () => {
+      if (!app.loaded) return;
+      say("Sedang memproses crop, hapus bayangan, dan putih kertas alami...");
+      await new Promise((r) => setTimeout(r, 25));
 
-      // Batasi resolusi maksimum pemrosesan agar tetap stabil di memori browser
-      const maxDim = 2200;
-      const scale = Math.min(1, maxDim / Math.max(sw, sh));
-      const outW = Math.max(20, Math.round(sw * scale));
-      const outH = Math.max(20, Math.round(sh * scale));
+      const sx = Math.max(0, Math.round(app.crop.x * app.work.width));
+      const sy = Math.max(0, Math.round(app.crop.y * app.work.height));
+      const sw = Math.max(20, Math.round(app.crop.w * app.work.width));
+      const sh = Math.max(20, Math.round(app.crop.h * app.work.height));
 
-      const cropped = document.createElement("canvas");
-      cropped.width = outW;
-      cropped.height = outH;
-      const cctx = cropped.getContext("2d");
-      cctx.drawImage(state.workingCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+      const maxDim = 2000;
+      const sc = Math.min(1, maxDim / Math.max(sw, sh));
+      const w = Math.max(20, Math.round(sw * sc));
+      const h = Math.max(20, Math.round(sh * sc));
 
-      const imgData = cctx.getImageData(0, 0, outW, outH);
-      const px = imgData.data;
+      const out = document.createElement("canvas");
+      out.width = w;
+      out.height = h;
+      const ctx = out.getContext("2d");
+      ctx.drawImage(app.work, sx, sy, sw, sh, 0, 0, w, h);
 
-      // Estimasi pencahayaan latar (illumination map) pada grid kasar lalu interpolasi bilinear
-      const gw = Math.max(16, Math.min(80, Math.round(outW / 32)));
-      const gh = Math.max(16, Math.min(80, Math.round(outH / 32)));
-      const bgMap = new Float32Array(gw * gh);
+      const id = ctx.getImageData(0, 0, w, h);
+      const px = id.data;
+
+      const gw = Math.max(12, Math.min(64, Math.round(w / 36)));
+      const gh = Math.max(12, Math.min(64, Math.round(h / 36)));
+      const bg = new Float32Array(gw * gh);
 
       for (let gy = 0; gy < gh; gy++) {
         for (let gx = 0; gx < gw; gx++) {
-          const xStart = Math.floor((gx / gw) * outW);
-          const xEnd = Math.max(xStart + 1, Math.floor(((gx + 1) / gw) * outW));
-          const yStart = Math.floor((gy / gh) * outH);
-          const yEnd = Math.max(yStart + 1, Math.floor(((gy + 1) / gh) * outH));
-
-          // Ambil persentil tinggi kecerahan di blok agar tinta/teks tidak menurunkan estimasi kertas
-          const samples = [];
-          const stepY = Math.max(1, Math.floor((yEnd - yStart) / 6));
-          const stepX = Math.max(1, Math.floor((xEnd - xStart) / 6));
-          for (let y = yStart; y < yEnd; y += stepY) {
-            for (let x = xStart; x < xEnd; x += stepX) {
-              const idx = (y * outW + x) * 4;
-              samples.push(Math.max(px[idx], px[idx + 1], px[idx + 2]));
+          const x0 = Math.floor((gx / gw) * w), x1 = Math.max(x0 + 1, Math.floor(((gx + 1) / gw) * w));
+          const y0 = Math.floor((gy / gh) * h), y1 = Math.max(y0 + 1, Math.floor(((gy + 1) / gh) * h));
+          const arr = [];
+          const syStep = Math.max(1, Math.floor((y1 - y0) / 5));
+          const sxStep = Math.max(1, Math.floor((x1 - x0) / 5));
+          for (let y = y0; y < y1; y += syStep) {
+            for (let x = x0; x < x1; x += sxStep) {
+              const i = (y * w + x) * 4;
+              arr.push(Math.max(px[i], px[i + 1], px[i + 2]));
             }
           }
-          samples.sort((a, b) => a - b);
-          const p80 = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.8))] || 220;
-          bgMap[gy * gw + gx] = Math.max(90, p80);
+          arr.sort((a, b) => a - b);
+          bg[gy * gw + gx] = Math.max(95, arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.8))] || 220);
         }
       }
 
-      const shadowFactor = Number(els.shadowStrength.value) / 100;
-      const redProtectFactor = Number(els.redProtect.value) / 100;
-      const mode = els.scanMode.value;
+      const sAmt = Number(ui.shadowRange.value) / 100;
+      const keepAmt = Number(ui.colorKeepRange.value) / 100;
 
-      let globalPaperRef = 235;
-      if (mode === "clean_doc") globalPaperRef = 242;
-      if (mode === "soft_scan") globalPaperRef = 228;
+      for (let y = 0; y < h; y++) {
+        const fy = (y / Math.max(1, h - 1)) * (gh - 1);
+        const y0 = Math.floor(fy), y1 = Math.min(gh - 1, y0 + 1), wy = fy - y0;
+        for (let x = 0; x < w; x++) {
+          const fx = (x / Math.max(1, w - 1)) * (gw - 1);
+          const x0 = Math.floor(fx), x1 = Math.min(gw - 1, x0 + 1), wx = fx - x0;
+          const bTop = bg[y0 * gw + x0] * (1 - wx) + bg[y0 * gw + x1] * wx;
+          const bBot = bg[y1 * gw + x0] * (1 - wx) + bg[y1 * gw + x1] * wx;
+          const localBg = bTop * (1 - wy) + bBot * wy;
 
-      for (let y = 0; y < outH; y++) {
-        const fy = (y / Math.max(1, outH - 1)) * (gh - 1);
-        const y0 = Math.floor(fy);
-        const y1 = Math.min(gh - 1, y0 + 1);
-        const wy = fy - y0;
+          const i = (y * w + x) * 4;
+          const r = px[i], g = px[i + 1], b = px[i + 2];
 
-        for (let x = 0; x < outW; x++) {
-          const fx = (x / Math.max(1, outW - 1)) * (gw - 1);
-          const x0 = Math.floor(fx);
-          const x1 = Math.min(gw - 1, x0 + 1);
-          const wx = fx - x0;
+          const gain = Math.min(1.4, Math.max(0.7, 236 / Math.max(85, localBg)));
+          let nr = r * (1 - sAmt) + r * gain * sAmt;
+          let ng = g * (1 - sAmt) + g * gain * sAmt;
+          let nb = b * (1 - sAmt) + b * gain * sAmt;
 
-          const topVal = bgMap[y0 * gw + x0] * (1 - wx) + bgMap[y0 * gw + x1] * wx;
-          const botVal = bgMap[y1 * gw + x0] * (1 - wx) + bgMap[y1 * gw + x1] * wx;
-          const localBg = topVal * (1 - wy) + botVal * wy;
+          // Ukur saturasi warna apapun (merah, biru, hijau, dll) agar tidak menjadi kaku seperti digital
+          const maxC = Math.max(nr, ng, nb);
+          const minC = Math.min(nr, ng, nb);
+          const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+          const colorProtect = Math.min(1, sat * 1.8) * keepAmt;
 
-          const idx = (y * outW + x) * 4;
-          const r = px[idx];
-          const g = px[idx + 1];
-          const b = px[idx + 2];
-
-          // Koreksi bayangan lokal
-          const ratio = Math.min(1.45, Math.max(0.65, globalPaperRef / Math.max(80, localBg)));
-          let nr = r * (1 - shadowFactor) + (r * ratio) * shadowFactor;
-          let ng = g * (1 - shadowFactor) + (g * ratio) * shadowFactor;
-          let nb = b * (1 - shadowFactor) + (b * ratio) * shadowFactor;
-
-          // Deteksi dominasi merah (stempel/kop/aksen) agar tidak menjadi terlalu mencolok/kaku seperti digital
-          const redness = Math.max(0, (r - Math.max(g, b)) / 255);
-          const redMask = Math.min(1, redness * 2.2) * redProtectFactor;
-
-          // Dorong area terang/kertas ke putih bersih secara halus
-          const minCh = Math.min(nr, ng, nb);
-          if (minCh > 155) {
-            const lift = ((minCh - 155) / 100) * (mode === "soft_scan" ? 18 : 28) * (1 - redMask * 0.65);
+          // Area terang kertas diarahkan ke putih kertas yang bersih namun tetap alami
+          if (minC > 158) {
+            const lift = ((minC - 158) / 97) * 24 * (1 - colorProtect * 0.7);
             nr += lift;
-            ng += lift * (1 - redMask * 0.35);
-            nb += lift * (1 - redMask * 0.35);
+            ng += lift;
+            nb += lift;
           }
 
-          // Kontras halus yang tetap menjaga nuansa alami foto
-          const contrast = mode === "clean_doc" ? 1.08 : mode === "natural_paper" ? 1.04 : 1.01;
-          const effectiveContrast = 1 + (contrast - 1) * (1 - redMask * 0.5);
-          nr = (nr - 128) * effectiveContrast + 128;
-          ng = (ng - 128) * effectiveContrast + 128;
-          nb = (nb - 128) * effectiveContrast + 128;
+          // Kontras sangat lembut supaya tidak seperti eksport Canva/Word
+          const cFac = 1 + 0.03 * (1 - colorProtect * 0.7);
+          nr = (nr - 128) * cFac + 128;
+          ng = (ng - 128) * cFac + 128;
+          nb = (nb - 128) * cFac + 128;
 
-          px[idx] = Math.max(0, Math.min(255, Math.round(nr)));
-          px[idx + 1] = Math.max(0, Math.min(255, Math.round(ng)));
-          px[idx + 2] = Math.max(0, Math.min(255, Math.round(nb)));
+          px[i] = Math.max(0, Math.min(255, Math.round(nr)));
+          px[i + 1] = Math.max(0, Math.min(255, Math.round(ng)));
+          px[i + 2] = Math.max(0, Math.min(255, Math.round(nb)));
         }
       }
 
-      cctx.putImageData(imgData, 0, 0);
+      ctx.putImageData(id, 0, 0);
+      app.work.width = w;
+      app.work.height = h;
+      app.work.getContext("2d").drawImage(out, 0, 0);
+      app.crop = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
+      drawStage();
+      saveHist("Crop & bersihkan bayangan");
+      say("Selesai! Bayangan berkurang, putih kertas bersih, warna tetap natural.");
+    };
 
-      state.workingCanvas.width = outW;
-      state.workingCanvas.height = outH;
-      state.workingCanvas.getContext("2d").drawImage(cropped, 0, 0);
-      state.cropRect = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
-
-      renderEditorStage();
-      pushHistory("Crop & hapus bayangan");
-      setStatus("Selesai! Bayangan dibersihkan, kertas putih natural, dan warna merah tetap terjaga.");
-    }
-
-    els.autoDetectBtn.addEventListener("click", () => autoDetectPaperAndFocus(true));
-    els.applyEnhanceBtn.addEventListener("click", applyCropAndClean);
-
-    // Unggah gambar atau PDF
-    els.fileInput.addEventListener("change", async (e) => {
+    ui.fileInput.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
 
-      for (const file of files) {
-        if (file.type.startsWith("image/")) {
-          const url = URL.createObjectURL(file);
+      for (const f of files) {
+        if (f.type.startsWith("image/")) {
+          const url = URL.createObjectURL(f);
           const img = new Image();
-          await new Promise((resolve) => {
+          await new Promise((res) => {
             img.onload = () => {
               const c = document.createElement("canvas");
               c.width = img.naturalWidth;
               c.height = img.naturalHeight;
               c.getContext("2d").drawImage(img, 0, 0);
-              loadCanvasToEditor(c, file.name);
+              setPhoto(c, f.name);
               URL.revokeObjectURL(url);
-              resolve();
+              res();
             };
             img.src = url;
           });
-        } else if (file.type === "application/pdf") {
-          setStatus(`Memuat halaman dari ${file.name}...`);
-          const buf = await file.arrayBuffer();
+        } else if (f.type === "application/pdf") {
+          say(`Memuat ${f.name}...`);
+          const buf = await f.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
-            const viewport = page.getViewport({ scale: 1.5 });
+            const vp = page.getViewport({ scale: 1.4 });
             const c = document.createElement("canvas");
-            c.width = viewport.width;
-            c.height = viewport.height;
-            await page.render({ canvasContext: c.getContext("2d"), viewport }).promise;
-            state.pdfPages.push({
-              title: `${file.name} (Hal. ${p})`,
-              dataUrl: c.toDataURL("image/jpeg", 0.9),
-              width: c.width,
-              height: c.height
+            c.width = vp.width;
+            c.height = vp.height;
+            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            app.pages.push({
+              name: `${f.name} (Hal. ${p})`,
+              url: c.toDataURL("image/jpeg", 0.9)
             });
-            if (!state.hasImage && p === 1) {
-              loadCanvasToEditor(c, `${file.name} Hal. 1`);
-            }
+            if (!app.loaded && p === 1) setPhoto(c, `${f.name} Hal. 1`);
           }
-          renderPageList();
-          updateButtons();
-          setStatus(`Berhasil memuat ${pdf.numPages} halaman dari ${file.name}.`);
+          drawPages();
+          syncUI();
+          say(`${pdf.numPages} halaman PDF masuk ke daftar.`);
         }
       }
-      els.fileInput.value = "";
-    });
+      ui.fileInput.value = "";
+    };
 
-    function renderPageList() {
-      if (!state.pdfPages.length) {
-        els.pageList.innerHTML = `<div class="sub-note">Belum ada halaman di daftar PDF.</div>`;
+    function drawPages() {
+      if (!app.pages.length) {
+        ui.pageList.innerHTML = `<div style="font-size:0.82rem;color:#64748b;">Belum ada halaman PDF.</div>`;
         return;
       }
-      els.pageList.innerHTML = "";
-      state.pdfPages.forEach((pg, idx) => {
-        const row = document.createElement("div");
-        row.className = "page-item";
-        row.innerHTML = `
-          <span><strong>${idx + 1}.</strong> ${pg.title}</span>
-          <div style="display:flex;gap:4px;">
-            <button data-act="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
-            <button data-act="down" data-idx="${idx}" ${idx === state.pdfPages.length - 1 ? "disabled" : ""}>↓</button>
-            <button data-act="del" data-idx="${idx}" class="danger">✕</button>
+      ui.pageList.innerHTML = "";
+      app.pages.forEach((pg, idx) => {
+        const div = document.createElement("div");
+        div.className = "page-row";
+        div.innerHTML = `
+          <span><strong>${idx + 1}.</strong> ${pg.name}</span>
+          <div class="page-btns">
+            <button data-op="up" data-i="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button data-op="dn" data-i="${idx}" ${idx === app.pages.length - 1 ? "disabled" : ""}>↓</button>
+            <button data-op="rm" data-i="${idx}" class="btn-red">✕</button>
           </div>
         `;
-        els.pageList.appendChild(row);
+        ui.pageList.appendChild(div);
       });
 
-      els.pageList.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.idx);
-          const act = btn.dataset.act;
-          if (act === "up" && idx > 0) {
-            [state.pdfPages[idx - 1], state.pdfPages[idx]] = [state.pdfPages[idx], state.pdfPages[idx - 1]];
-          } else if (act === "down" && idx < state.pdfPages.length - 1) {
-            [state.pdfPages[idx + 1], state.pdfPages[idx]] = [state.pdfPages[idx], state.pdfPages[idx + 1]];
-          } else if (act === "del") {
-            state.pdfPages.splice(idx, 1);
-          }
-          renderPageList();
-          updateButtons();
-        });
+      ui.pageList.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          const i = Number(b.dataset.i);
+          const op = b.dataset.op;
+          if (op === "up" && i > 0) [app.pages[i - 1], app.pages[i]] = [app.pages[i], app.pages[i - 1]];
+          if (op === "dn" && i < app.pages.length - 1) [app.pages[i + 1], app.pages[i]] = [app.pages[i], app.pages[i + 1]];
+          if (op === "rm") app.pages.splice(i, 1);
+          drawPages();
+          syncUI();
+        };
       });
     }
 
-    els.addCurrentToPdfBtn.addEventListener("click", () => {
-      if (!state.hasImage) return;
-      state.pdfPages.push({
-        title: `Halaman Pindai #${state.pdfPages.length + 1}`,
-        dataUrl: state.workingCanvas.toDataURL("image/jpeg", 0.92),
-        width: state.workingCanvas.width,
-        height: state.workingCanvas.height
+    ui.addPageBtn.onclick = () => {
+      if (!app.loaded) return;
+      app.pages.push({
+        name: `Halaman ${app.pages.length + 1}`,
+        url: app.work.toDataURL("image/jpeg", 0.92)
       });
-      renderPageList();
-      updateButtons();
-      setStatus("Halaman aktif ditambahkan ke daftar PDF.");
-    });
+      drawPages();
+      syncUI();
+      say("Halaman aktif ditambahkan ke daftar PDF.");
+    };
 
-    function getPaperDimensionsPt(sizeName) {
-      if (sizeName === "Letter") return [612, 792];
-      if (sizeName === "F4") return [609.45, 935.43];
-      return [595.28, 841.89]; // A4
+    function paperPt(name) {
+      if (name === "Letter") return [612, 792];
+      if (name === "F4") return [609.45, 935.43];
+      return [595.28, 841.89];
     }
 
-    async function generatePdfBytes() {
+    async function makePdf() {
       const { PDFDocument } = PDFLib;
-      const pdfDoc = await PDFDocument.create();
-      const [pageW, pageH] = getPaperDimensionsPt(els.paperSize.value);
-      const margin = 24;
+      const doc = await PDFDocument.create();
+      const [pw, ph] = paperPt(ui.paperSelect.value);
+      const pad = 20;
 
-      for (const pg of state.pdfPages) {
-        const res = await fetch(pg.dataUrl);
+      for (const pg of app.pages) {
+        const res = await fetch(pg.url);
         const bytes = new Uint8Array(await res.arrayBuffer());
-        const jpg = await pdfDoc.embedJpg(bytes);
-        const page = pdfDoc.addPage([pageW, pageH]);
-
-        const maxW = pageW - margin * 2;
-        const maxH = pageH - margin * 2;
-        const scale = Math.min(maxW / jpg.width, maxH / jpg.height);
-        const drawW = jpg.width * scale;
-        const drawH = jpg.height * scale;
-        const x = (pageW - drawW) / 2;
-        const y = (pageH - drawH) / 2;
-
-        page.drawImage(jpg, { x, y, width: drawW, height: drawH });
+        const img = await doc.embedJpg(bytes);
+        const page = doc.addPage([pw, ph]);
+        const sc = Math.min((pw - pad * 2) / img.width, (ph - pad * 2) / img.height);
+        const dw = img.width * sc;
+        const dh = img.height * sc;
+        page.drawImage(img, {
+          x: (pw - dw) / 2,
+          y: (ph - dh) / 2,
+          width: dw,
+          height: dh
+        });
       }
-
-      const pdfBytes = await pdfDoc.save();
-      state.lastPdfBytes = pdfBytes;
-      return pdfBytes;
+      app.pdfBytes = await doc.save();
+      return app.pdfBytes;
     }
 
-    els.buildPreviewBtn.addEventListener("click", async () => {
-      if (!state.pdfPages.length) return;
-      setStatus("Menyusun pratinjau PDF di browser...");
-      const bytes = await generatePdfBytes();
+    ui.previewPdfBtn.onclick = async () => {
+      if (!app.pages.length) return;
+      say("Menampilkan pratinjau PDF...");
+      const bytes = await makePdf();
       const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
-      els.pdfPreviewContainer.innerHTML = "";
-
+      ui.previewBox.innerHTML = "";
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: 0.9 });
+        const vp = page.getViewport({ scale: 0.85 });
         const c = document.createElement("canvas");
         c.width = vp.width;
         c.height = vp.height;
         await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-        els.pdfPreviewContainer.appendChild(c);
+        ui.previewBox.appendChild(c);
       }
-      setStatus(`Pratinjau PDF siap (${pdf.numPages} halaman).`);
-    });
+      say(`Pratinjau PDF siap (${pdf.numPages} halaman).`);
+    };
 
-    els.downloadPdfBtn.addEventListener("click", async () => {
-      if (!state.pdfPages.length) return;
-      setStatus("Menyiapkan file PDF untuk diunduh...");
-      const bytes = state.lastPdfBytes || (await generatePdfBytes());
-      const rawName = (els.outputFilename.value || "dokumen-hasil")
+    ui.downloadPdfBtn.onclick = async () => {
+      if (!app.pages.length) return;
+      const bytes = app.pdfBytes || (await makePdf());
+      const cleanName = (ui.fileNameInput.value || "dokumen-gabungan")
         .trim()
         .replace(/[^a-zA-Z0-9-_]/g, "-")
         .replace(/-+/g, "-");
-      const finalName = `${rawName || "dokumen-hasil"}.pdf`;
-
+      const outName = `${cleanName || "dokumen-gabungan"}.pdf`;
       const blob = new Blob([bytes], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = finalName;
+      a.download = outName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      setStatus(`File "${finalName}" berhasil diunduh.`);
-    });
+      say(`Berhasil mengunduh ${outName}`);
+    };
 
-    updateButtons();
-    renderEditorStage();
+    syncUI();
+    drawStage();
   </script>
 </body>
 </html>
