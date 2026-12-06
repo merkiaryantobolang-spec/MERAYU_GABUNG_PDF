@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>GabungPDF Pro ( by. Merki Aryanto ) — Scan AI &amp; Satukan PDF</title>
+<title>GabungPDF Pro — AI Document Studio</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Inter -->
@@ -95,6 +95,23 @@
         #loadingOverlay[style*="display: none"] { pointer-events: none !important; }
         #btnSelectFiles, #btnOpenCamera { position: relative; z-index: 2; pointer-events: auto !important; }
     </style>
+
+<style>
+/* Document Studio workspace: desktop-editor feel, canvas remains dominant. */
+#cropModal { color-scheme: light; }
+#cropModal #cropStageContainer { background-color:#e8edf5; background-image:radial-gradient(#cbd5e1 0.8px,transparent 0.8px); background-size:18px 18px; }
+#cropModal #cropCanvas { border:1px solid #dbe2ea; box-shadow:0 12px 35px rgba(15,23,42,.16); }
+#cropModal .bg-slate-950\/85 { background:#f8fafc; border-color:#e2e8f0; }
+#cropModal .bg-slate-900\/90 { background:#fff; border-color:#e2e8f0; }
+#cropModal .text-slate-100, #cropModal .text-slate-200 { color:#334155; }
+#cropModal .text-slate-400 { color:#64748b; }
+#cropModal .bg-slate-900 { background:#fff; }
+#cropModal .border-slate-800 { border-color:#e2e8f0; }
+#cropModal .bg-slate-800 { background:#f1f5f9; }
+#cropModal .hover\:bg-slate-800:hover { background:#e2e8f0; }
+@media(min-width:900px){ #cropModal #cropStageContainer{min-height:320px;} #cropModal > div:last-child{max-height:38vh;} }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
 <!-- Navbar / Header -->
@@ -109,20 +126,16 @@
 <h1 class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-none truncate">GabungPDF <span class="text-brand-600">Pro</span></h1>
 <span class="text-xs sm:text-sm font-semibold text-slate-500 whitespace-nowrap">( by. Merki Aryanto )</span>
 </div>
-<p class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">Pemindai Dokumen, Koreksi Crop, Penyempurnaan &amp; Satukan PDF</p>
+<p class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">AI Document Studio · Scan, Edit &amp; PDF</p>
 </div>
 </div>
-<!-- Status Mesin AI & Privasi 100% Lokal -->
+<!-- Status koneksi layanan AI online -->
 <div class="flex items-center gap-2 shrink-0">
 <div class="hidden sm:flex items-center gap-1.5 bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-full text-xs font-semibold" id="cvStatusBadge">
 <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
 <span>Memuat AI Vision...</span>
 </div>
-<div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold">
-<i class="w-4 h-4 text-emerald-600 shrink-0" data-lucide="shield-check"></i>
-<span class="hidden sm:inline">100% Lokal di Browser</span>
-<span class="sm:hidden">100% Lokal</span>
-</div>
+<div class="flex items-center gap-1.5 bg-violet-50 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-full text-xs font-semibold" id="onlineAiBadge"><i class="w-4 h-4 shrink-0" data-lucide="cloud"></i><span class="hidden sm:inline">AI Online siap dihubungkan</span><span class="sm:hidden">AI Online</span></div>
 </div>
 </div>
 </header>
@@ -138,9 +151,9 @@
 <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-200">
 <i class="w-7 h-7 sm:w-8 sm:h-8" data-lucide="file-up"></i>
 </div>
-<h2 class="text-base sm:text-xl font-bold text-slate-800">Upload Foto Galeri, PDF, atau Jepret Kamera</h2>
+<h2 class="text-base sm:text-xl font-bold text-slate-800">Mulai dengan foto, kamera, atau PDF</h2>
 <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2 leading-relaxed">
-                    Mendukung <span class="font-semibold text-slate-700">PDF, JPG, PNG, WEBP</span>. Kamera bawaan HP untuk mengambil foto. Batas crop dapat diatur manual; koreksi dasar berjalan lokal. AI online akan dipakai setelah server AI terhubung.
+                    Unggah dokumen atau ambil foto dengan kamera HP. AI online akan mendeteksi batas kertas, meluruskan halaman, membersihkan bayangan, dan menyempurnakan hasil setelah server AI dihubungkan.
                 </p>
 <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto">
 <button class="flex-1 sm:flex-initial px-4 sm:px-5 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base" id="btnSelectFiles" type="button">
@@ -163,7 +176,7 @@
 <h3 class="font-bold text-base sm:text-lg text-slate-900">Urutan Halaman &amp; Dokumen</h3>
 <span class="bg-brand-100 text-brand-700 text-xs font-bold px-2.5 py-0.5 rounded-full" id="badgeCount">0 File</span>
 </div>
-<p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ketuk <strong>Crop / Scan</strong> untuk edit sudut kertas, hapus bayangan, dan perjelas teks.</p>
+<p class="text-xs sm:text-sm text-slate-500 mt-0.5">Atur halaman, jalankan pemindaian AI, lalu ekspor dokumen berkualitas tinggi.</p>
 </div>
 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto w-full sm:w-auto">
 <button class="flex-1 sm:flex-initial px-3.5 py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold rounded-xl text-sm transition flex items-center justify-center gap-1.5 border border-brand-200" id="btnAddMore" type="button">
@@ -342,16 +355,16 @@
 </div>
 </div>
 <!-- Modal Crop & Penyempurnaan AI Ala CamScanner (Di Dalam Menu Edit Saja) -->
-<div class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col" id="cropModal">
+<div class="fixed inset-0 z-50 hidden bg-slate-100 text-slate-900 flex flex-col" id="cropModal">
 <!-- Header Modal Edit -->
-<div class="px-3 sm:px-6 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-<button class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 flex items-center gap-1 text-xs sm:text-sm font-semibold" id="btnCloseCropModal" type="button">
+<div class="px-3 sm:px-6 py-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 shadow-sm">
+<button class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center gap-1 text-xs sm:text-sm font-semibold" id="btnCloseCropModal" type="button">
 <i class="w-4 h-4" data-lucide="arrow-left"></i>
 <span>Batal</span>
 </button>
 <div class="text-center min-w-0 flex-1">
 <h4 class="font-bold text-xs sm:text-sm truncate">Sesuaikan Batas &amp; Rapikan Dokumen</h4>
-<p class="text-[11px] text-slate-400 truncate" id="cropFileSubtitle">Atur 4 sudut atau sisi secara manual • AI dewarping online menyusul</p>
+<p class="text-[11px] text-slate-500 truncate" id="cropFileSubtitle">AI akan mencari batas halaman otomatis • koreksi manual tersedia bila diperlukan</p>
 </div>
 <button class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md shrink-0" id="btnApplyCrop" type="button">
 <i class="w-4 h-4" data-lucide="check"></i>
@@ -359,29 +372,27 @@
 </button>
 </div>
 <!-- Area Kanvas Crop + Kaca Pembesar -->
-<div class="flex-1 min-h-[190px] w-full bg-slate-950 flex items-center justify-center p-2 sm:p-4 overflow-hidden select-none relative" id="cropStageContainer">
-<canvas class="touch-none cursor-crosshair block" id="cropCanvas"></canvas>
+<div class="flex-1 min-h-[190px] w-full bg-slate-200 flex items-center justify-center p-2 sm:p-6 overflow-hidden select-none relative" id="cropStageContainer">
+<canvas class="touch-none cursor-crosshair block bg-white rounded-lg shadow-xl" id="cropCanvas"></canvas>
 </div>
 <!-- Panel Kontrol Bawah di Dalam Menu Edit -->
-<div class="px-3 sm:px-6 py-2.5 sm:py-3 bg-slate-900 border-t border-slate-800 flex flex-col gap-2.5 shrink-0 max-h-[54vh] overflow-y-auto">
+<div class="px-3 sm:px-5 py-3 bg-white border-t border-slate-200 flex flex-col gap-2.5 shrink-0 max-h-[48vh] overflow-y-auto shadow-[0_-4px_16px_rgba(15,23,42,.05)]">
 <!-- Baris 1: Aksi Cepat Batas Kertas AI & Filter -->
-<div class="flex items-center justify-between gap-1.5 overflow-x-auto pb-0.5">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-1">
 <div class="flex items-center gap-1 shrink-0">
-<button id="btnCropUndo" type="button" disabled title="Undo (Ctrl+Z)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold disabled:opacity-35"><i data-lucide="undo-2" class="w-3.5 h-3.5 inline"></i> Undo</button>
-<button id="btnCropRedo" type="button" disabled title="Redo (Ctrl+Y)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold disabled:opacity-35"><i data-lucide="redo-2" class="w-3.5 h-3.5 inline"></i> Redo</button>
+<button id="btnCropUndo" type="button" disabled title="Undo (Ctrl+Z)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold disabled:opacity-35"><i data-lucide="undo-2" class="w-3.5 h-3.5 inline"></i> Undo</button>
+<button id="btnCropRedo" type="button" disabled title="Redo (Ctrl+Y)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold disabled:opacity-35"><i data-lucide="redo-2" class="w-3.5 h-3.5 inline"></i> Redo</button>
 </div>
-<button class="px-3 py-1.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-700 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnLockCrop" type="button" aria-pressed="true">
-<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Sudut Terkunci</span>
-</button>
-<button class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnFullCrop" type="button">
+<button class="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm" id="btnAiAutoScan" type="button"><i data-lucide="sparkles" class="w-4 h-4"></i> AI Auto Scan</button>
+<button class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnFullCrop" type="button">
 <i class="w-3.5 h-3.5" data-lucide="maximize-2"></i>
 <span>Semua Area</span>
 </button>
-<button class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnRotateInCrop" type="button">
+<button class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnRotateInCrop" type="button">
 <i class="w-3.5 h-3.5" data-lucide="rotate-cw"></i>
 <span>Putar 90°</span>
 </button>
-<select class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none shrink-0" id="scanFilterSelect">
+<select class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-medium text-slate-700 focus:outline-none shrink-0" id="scanFilterSelect">
 <option value="natural">Warna Asli</option>
 <option value="color_clean">Warna Bersih (Rekomendasi)</option>
 <option value="paper_clean">Kertas Putih</option>
@@ -406,16 +417,15 @@
 </select>
 </div>
 </div>
-<div class="rounded-xl border border-violet-500/30 bg-violet-950/40 p-2.5 text-[10px] sm:text-[11px] text-violet-100 leading-relaxed">
-<strong class="text-violet-200">AI Restoration Online — tahap integrasi server.</strong>
-Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblurring akan diproses di server setelah endpoint AI dihubungkan. Kontrol di bawah ini tetap berjalan lokal/offline; aplikasi tidak akan mengaku menjalankan AI cloud sebelum layanan benar-benar aktif.
+<div id="aiScanStatus" class="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs text-violet-900 leading-relaxed" role="status">
+<strong>AI Auto Scan Online.</strong> Saat server AI tersedia, sistem akan otomatis mendeteksi tepi halaman, memperbaiki perspektif dan lengkungan, mengurangi bayangan, serta membersihkan tampilan dokumen. Tidak ada deteksi sudut lokal yang dipakai sebagai hasil final.
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
 <!-- Toggle Hapus Bayangan -->
 <label class="flex items-center justify-between gap-2.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
 <div class="min-w-0">
-<span class="block text-xs font-bold text-slate-100 truncate">Koreksi Cahaya (Lokal)</span>
-<span class="block text-[10px] text-slate-400 truncate">Penyesuaian terang dasar; bukan AI penghapus bayangan</span>
+<span class="block text-xs font-bold text-slate-100 truncate">Koreksi Cahaya Manual (Offline)</span>
+<span class="block text-[10px] text-slate-400 truncate">Kontrol manual saat tidak memakai AI online</span>
 </div>
 <div class="relative inline-flex items-center shrink-0">
 <input checked="" class="sr-only peer" id="toggleRemoveShadow" type="checkbox"/>
@@ -425,8 +435,8 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
 <!-- Toggle Pertajam & Perjelas Teks -->
 <label class="flex items-center justify-between gap-2.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
 <div class="min-w-0">
-<span class="block text-xs font-bold text-slate-100 truncate">Kontras Teks (Lokal)</span>
-<span class="block text-[10px] text-slate-400 truncate">Penyesuaian kontras dasar; bukan AI deblur</span>
+<span class="block text-xs font-bold text-slate-100 truncate">Kontras Teks Manual (Offline)</span>
+<span class="block text-[10px] text-slate-400 truncate">Kontrol manual saat tidak memakai AI online</span>
 </div>
 <div class="relative inline-flex items-center shrink-0">
 <input checked="" class="sr-only peer" id="toggleSharpenText" type="checkbox"/>
@@ -552,42 +562,22 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        // Status Mesin AI (MediaPipe Deep Learning + OpenCV.js)
-        window.cvReady = false;
+        // Endpoint backend AI harus diisi setelah layanan AI GabungPDF Pro dideploy.
+        // Contoh: window.GABUNGPDF_AI_ENDPOINT = 'https://api-domain-milikmu.com';
+        window.GABUNGPDF_AI_ENDPOINT = window.GABUNGPDF_AI_ENDPOINT || '';
+        const AI_SCAN_ENDPOINT = () => (window.GABUNGPDF_AI_ENDPOINT || '').replace(/\/$/, '');
+
+        // Status koneksi AI cloud. Model lokal tidak ditampilkan sebagai AI cloud.
         window.updateAiEngineBadge = function() {
             const badge = document.getElementById('cvStatusBadge');
             if (!badge) return;
-            if (window.aiSegmenter && window.cvReady) {
-                badge.className = 'hidden sm:flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-full text-xs font-semibold';
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>AI Vision + OpenCV Aktif</span>';
-            } else if (window.aiSegmenter) {
-                badge.className = 'hidden sm:flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-full text-xs font-semibold';
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>AI Deep Vision Aktif</span>';
-            } else if (window.cvReady) {
-                badge.className = 'hidden sm:flex items-center gap-1.5 bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-full text-xs font-semibold';
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-500"></span><span>AI Scan OpenCV Aktif</span>';
-            } else {
-                badge.className = 'hidden sm:flex items-center gap-1.5 bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1.5 rounded-full text-xs font-semibold';
-                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Mode Offline Lokal</span>';
-            }
+            const online = !!AI_SCAN_ENDPOINT();
+            badge.className = 'hidden sm:flex items-center gap-1.5 ' + (online ? 'bg-violet-50 text-violet-700 border border-violet-200' : 'bg-amber-50 text-amber-700 border border-amber-200') + ' px-2.5 py-1.5 rounded-full text-xs font-semibold';
+            badge.innerHTML = online ? '<span class="w-2 h-2 rounded-full bg-violet-500"></span><span>AI Cloud terkonfigurasi</span>' : '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>AI Cloud belum terhubung</span>';
         };
-
-        window.onOpenCvReady = function() {
-            if (window.cv && typeof cv.Mat === 'function') {
-                window.cvReady = true;
-                window.updateAiEngineBadge();
-            } else if (window.cv) {
-                cv['onRuntimeInitialized'] = () => {
-                    window.cvReady = true;
-                    window.updateAiEngineBadge();
-                };
-            }
-        };
-
-        window.onOpenCvError = function() {
-            window.cvReady = false;
-            window.updateAiEngineBadge();
-        };
+        window.onOpenCvReady = function() { window.cvReady = !!(window.cv && typeof window.cv.Mat === 'function'); };
+        window.onOpenCvError = function() { window.cvReady = false; };
+        window.updateAiEngineBadge();
 
         const DEFAULT_PRESETS = [
             'Berkas_Lamaran_Lengkap',
@@ -687,7 +677,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
         const btnCloseCropModal = document.getElementById('btnCloseCropModal');
         const btnApplyCrop = document.getElementById('btnApplyCrop');
         const btnFullCrop = document.getElementById('btnFullCrop');
-        const btnLockCrop = document.getElementById('btnLockCrop');
         const btnRotateInCrop = document.getElementById('btnRotateInCrop');
         const scanFilterSelect = document.getElementById('scanFilterSelect');
         const toggleRemoveShadow = document.getElementById('toggleRemoveShadow');
@@ -695,6 +684,8 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
         const enhanceModeSelect = document.getElementById('enhanceModeSelect');
         const btnCropUndo = document.getElementById('btnCropUndo');
         const btnCropRedo = document.getElementById('btnCropRedo');
+        const btnAiAutoScan = document.getElementById('btnAiAutoScan');
+        const aiScanStatus = document.getElementById('aiScanStatus');
         const cardPerPageSelect = document.getElementById('cardPerPageSelect');
 
         // PDF Pages Modal
@@ -1813,7 +1804,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
                                 id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
                                 name: file.name, type: 'image', size: file.size,
                                 totalPages: 1, selectedPages: [1], rotation: 0, orientation: 'auto',
-                                originalDataUrl, quad: initialQuad, quadLocked: false, quadDetection: 'manual', filterMode: 'natural',
+                                originalDataUrl, quad: initialQuad, quadDetection: 'manual', filterMode: 'natural',
                                 removeShadow: true, sharpenText: true, enhanceMode: 'auto',
                                 isScanned: true, thumbnailUrl: previewScan.dataUrl
                             });
@@ -2034,7 +2025,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
                     orientation: 'auto',
                     originalDataUrl: dataUrl,
                     quad: initialQuad,
-                    quadLocked: false,
                     quadDetection: 'manual',
                     filterMode: 'natural',
                     removeShadow: true,
@@ -2278,7 +2268,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             return {
                 rotation: cs.rotation,
                 quad: cloneQuad(cs.quad),
-                quadLocked: cs.quadLocked,
                 filterMode: cs.filterMode,
                 removeShadow: cs.removeShadow,
                 sharpenText: cs.sharpenText,
@@ -2293,16 +2282,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             enhanceModeSelect.value = cs.enhanceMode;
             if (btnCropUndo) btnCropUndo.disabled = cs.historyIndex <= 0;
             if (btnCropRedo) btnCropRedo.disabled = cs.historyIndex < 0 || cs.historyIndex >= cs.history.length - 1;
-            if (btnLockCrop) {
-                btnLockCrop.setAttribute('aria-pressed', cs.quadLocked ? 'true' : 'false');
-                btnLockCrop.innerHTML = cs.quadLocked
-                    ? '<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Sudut Terkunci</span>'
-                    : '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Buka Kunci Sudut</span>';
-                btnLockCrop.className = cs.quadLocked
-                    ? 'px-3 py-1.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-700 text-xs font-semibold flex items-center gap-1.5 shrink-0'
-                    : 'px-3 py-1.5 rounded-xl bg-amber-900/70 hover:bg-amber-800 text-amber-100 border border-amber-700 text-xs font-semibold flex items-center gap-1.5 shrink-0';
-                if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
-            }
         }
         function pushCropHistory() {
             const cs = state.cropSession;
@@ -2322,7 +2301,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             const snap = cs.history[index];
             cs.rotation = snap.rotation;
             cs.quad = cloneQuad(snap.quad);
-            cs.quadLocked = snap.quadLocked !== false;
             cs.filterMode = snap.filterMode;
             cs.removeShadow = snap.removeShadow;
             cs.sharpenText = snap.sharpenText;
@@ -2341,6 +2319,64 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); cropRedo(); }
         });
 
+        // AI cloud mengembalikan quad normalized {tl,tr,br,bl}; dapat pula mengembalikan correctedImage.
+        // API belum dianggap aktif sebelum endpoint backend benar-benar disediakan dan merespons.
+        async function runOnlineAIAutoScan() {
+            const cs = state.cropSession;
+            const item = state.items[cs.itemIndex];
+            const endpoint = AI_SCAN_ENDPOINT();
+            if (!endpoint) {
+                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI Cloud belum tersambung.</strong> Antarmuka dan alur otomatis sudah disiapkan, tetapi server/model AI belum dideploy. Karena itu aplikasi tidak akan berpura-pura menjalankan AI atau memakai deteksi lokal yang sebelumnya tidak akurat.';
+                showToast('Server AI online belum dihubungkan. Foto tetap utuh dan tidak dipotong otomatis.', 'warning');
+                return false;
+            }
+            if (!item || !item.originalDataUrl) return false;
+            const btn = btnAiAutoScan;
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> AI memproses…'; }
+            if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI sedang menganalisis dokumen…</strong> Mendeteksi batas halaman, perspektif, lengkungan, bayangan, dan kualitas tulisan. Proses dapat memerlukan waktu.';
+            try {
+                const blob = await (await fetch(item.originalDataUrl)).blob();
+                const form = new FormData();
+                form.append('file', blob, item.name || 'document.jpg');
+                form.append('tasks', JSON.stringify(['document_boundary_detection','perspective_correction','page_dewarping','shadow_removal','document_restoration']));
+                form.append('return', 'quad_and_preview');
+                const response = await fetch(endpoint + '/api/document/scan', { method: 'POST', body: form });
+                if (!response.ok) throw new Error('Server AI merespons HTTP ' + response.status);
+                const result = await response.json();
+                const q = result.quad || result.document_quad || result.corners;
+                const keys = ['tl','tr','br','bl'];
+                if (q && keys.every(k => q[k] && Number.isFinite(Number(q[k].x)) && Number.isFinite(Number(q[k].y)))) {
+                    const normalized = {};
+                    keys.forEach(k => normalized[k] = { x: Math.max(0, Math.min(1, Number(q[k].x))), y: Math.max(0, Math.min(1, Number(q[k].y))) });
+                    if (!isValidDocumentQuad(normalized)) throw new Error('AI mengembalikan batas dokumen yang tidak valid. Foto asli tetap aman.');
+                    cs.quad = normalized;
+                    item.quad = cloneQuad(normalized);
+                    item.quadDetection = 'cloud-ai';
+                } else if (!result.correctedImage && !result.processed_image) {
+                    throw new Error('Format respons server AI belum sesuai kontrak API GabungPDF Pro.');
+                }
+                const corrected = result.correctedImage || result.processed_image;
+                if (corrected && typeof corrected === 'string') {
+                    const correctedUrl = corrected.startsWith('data:') ? corrected : 'data:image/jpeg;base64,' + corrected;
+                    cs.aiCorrectedDataUrl = correctedUrl;
+                    cs.imgEl = await loadImageElement(correctedUrl);
+                    cs.quad = fullQuad();
+                }
+                pushCropHistory();
+                drawCropCanvas();
+                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI selesai.</strong> Batas halaman dan koreksi yang dikembalikan server sudah diterapkan. Periksa hasilnya sebelum menyimpan.';
+                showToast('Pemrosesan AI online selesai.', 'success');
+                return true;
+            } catch (err) {
+                console.error('AI online scan gagal:', err);
+                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI belum berhasil memproses.</strong> ' + (err.message || 'Periksa koneksi dan konfigurasi server. Foto asli tidak diubah.');
+                showToast('AI online gagal: ' + (err.message || 'koneksi bermasalah'), 'error');
+                return false;
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> AI Auto Scan'; if (window.lucide) window.lucide.createIcons(); }
+            }
+        }
+
         // ================= MODAL CROP & PENYEMPURNAAN (DI DALAM MENU EDIT) =================
         window.openCropModal = async function(index) {
             const item = state.items[index];
@@ -2356,7 +2392,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
                 sharpenText: item.sharpenText !== false,
                 enhanceMode: item.enhanceMode || 'auto',
                 quad: cloneQuad(item.quad || fullQuad()),
-                quadLocked: item.quadLocked === true,
                 quadDetection: item.quadDetection || 'manual',
                 displayRect: { x: 0, y: 0, w: 0, h: 0 },
                 activeHandle: null,
@@ -2373,10 +2408,13 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — Crop manual aktif; seluruh foto dipertahankan sampai batas diatur`;
+            cropFileSubtitle.textContent = `${item.name} — AI Auto Scan akan mendeteksi batas halaman secara otomatis`;
+            state.cropSession.aiCorrectedDataUrl = null;
             cropModal.classList.remove('hidden');
-            requestAnimationFrame(() => drawCropCanvas());
+            requestAnimationFrame(() => { drawCropCanvas(); runOnlineAIAutoScan(); });
         };
+
+        if (btnAiAutoScan) btnAiAutoScan.addEventListener('click', runOnlineAIAutoScan);
 
         function getRotatedDimensions(imgEl, rotation) {
             if (rotation === 90 || rotation === 270) {
@@ -2633,7 +2671,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
 
         function hitTestQuad(px, py) {
             const cs = state.cropSession;
-            if (cs.quadLocked) return null;
             const { x: ox, y: oy, w: dw, h: dh } = cs.displayRect;
             const pts = {
                 tl: { x: ox + cs.quad.tl.x * dw, y: oy + cs.quad.tl.y * dh },
@@ -2754,18 +2791,9 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             if (!cropModal.classList.contains('hidden')) drawCropCanvas();
         });
 
-        if (btnLockCrop) btnLockCrop.addEventListener('click', () => {
-            const cs = state.cropSession;
-            cs.quadLocked = !cs.quadLocked;
-            pushCropHistory();
-            syncCropControls();
-            drawCropCanvas();
-            showToast(cs.quadLocked ? 'Sudut kertas dikunci.' : 'Sudut dibuka. Geser titik atau sisi untuk koreksi manual.', 'info');
-        });
 
         btnFullCrop.addEventListener('click', () => {
             state.cropSession.quad = fullQuad();
-            state.cropSession.quadLocked = false;
             pushCropHistory();
             drawCropCanvas();
         });
@@ -2823,7 +2851,6 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             setTimeout(() => {
                 item.rotation = cs.rotation;
                 item.quad = cloneQuad(cs.quad);
-                item.quadLocked = cs.quadLocked;
                 item.quadDetection = cs.quadDetection || 'manual';
                 item.filterMode = cs.filterMode;
                 item.removeShadow = cs.removeShadow;
@@ -2831,7 +2858,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
                 item.enhanceMode = cs.enhanceMode;
                 item.isScanned = true;
 
-                const scanned = renderPerspectiveScannedDataUrl(cs.imgEl, item.rotation, item.quad, item.filterMode, 1400, 0.86, {
+                const scanned = renderPerspectiveScannedDataUrl(cs.imgEl, item.rotation, item.quad, item.filterMode, 2000, 0.92, {
                     removeShadow: item.removeShadow,
                     sharpenText: item.sharpenText,
                     enhanceMode: item.enhanceMode
