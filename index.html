@@ -152,12 +152,15 @@
 
 <!-- v19: mixed card and document pages per file; expanded full-screen editor workspace -->
 
-<style id="v26-mobile-editor-layout-fix">
-/* v26: Perbaiki layout editor mobile.
-   Jangan memberi tinggi 100vh ke SETIAP div anak modal; hanya modal yang memenuhi layar. */
-#cropModal {
+<style id="v27-responsive-editor-layout">
+/* v27: Editor responsif. Status hidden harus selalu menang saat modal belum dibuka. */
+#cropModal.hidden { display: none !important; }
+#cropModal:not(.hidden) {
   position: fixed !important;
   inset: 0 !important;
+  z-index: 50 !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, min(42dvh, 390px));
   width: 100% !important;
   height: 100vh !important;
   height: 100dvh !important;
@@ -165,49 +168,70 @@
   min-height: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box !important;
 }
 #cropModal > div {
-  width: auto !important;
+  width: 100% !important;
   height: auto !important;
+  min-width: 0 !important;
   min-height: 0 !important;
-  max-width: 100% !important;
+  max-width: none !important;
   max-height: none !important;
   border-radius: 0 !important;
+  box-sizing: border-box !important;
 }
 #cropModal > div:first-child {
-  flex: 0 0 auto !important;
-  min-height: 58px;
-  padding-top: max(8px, env(safe-area-inset-top)) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 60px !important;
+  padding: max(8px, env(safe-area-inset-top)) 12px 10px !important;
+  overflow: hidden !important;
 }
+#cropModal > div:first-child > div { min-width: 0 !important; }
+#cropModal > div:first-child button { min-height: 42px !important; white-space: nowrap; }
 #cropModal #cropStageContainer {
   display: flex !important;
-  flex: 1 1 0% !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 100% !important;
-  min-height: 0 !important;
   height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   padding: 8px !important;
   overflow: hidden !important;
+  box-sizing: border-box !important;
   background-color: #e8edf5 !important;
 }
 #cropModal #cropCanvas {
   display: block !important;
+  flex: 0 1 auto !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  flex: 0 1 auto !important;
+  touch-action: none !important;
 }
 #cropModal > div:last-child {
-  flex: 0 1 auto !important;
   width: 100% !important;
-  max-height: min(40dvh, 360px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
   overflow-y: auto !important;
+  overscroll-behavior: contain;
   padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
 }
-@media (max-width: 640px) {
-  #cropModal > div:first-child { gap: 6px !important; }
-  #cropModal > div:first-child button { min-height: 42px; }
-  #cropModal > div:last-child { max-height: min(42dvh, 390px) !important; }
+@media (min-width: 900px) {
+  #cropModal:not(.hidden) { grid-template-rows: auto minmax(0, 1fr) minmax(0, min(34dvh, 310px)); }
+  #cropModal > div:first-child { padding-left: 24px !important; padding-right: 24px !important; }
+  #cropModal #cropStageContainer { padding: 16px !important; }
+  #cropModal > div:last-child { padding-left: 24px !important; padding-right: 24px !important; }
+}
+@media (max-width: 420px) {
+  #cropModal > div:first-child { gap: 5px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  #cropModal > div:first-child button { padding-left: 9px !important; padding-right: 9px !important; }
+  #cropModal > div:first-child h4 { font-size: 11px !important; }
+  #cropModal > div:first-child p { font-size: 9px !important; }
 }
 </style>
 
