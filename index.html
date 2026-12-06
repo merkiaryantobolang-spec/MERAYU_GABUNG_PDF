@@ -201,11 +201,11 @@
 <option value="card">Kartu identitas (KTP, NPWP, SIM)</option>
 </select>
 <div id="cardSideChooser" class="hidden mt-3">
-<label for="cardSideSelect" class="block text-xs font-bold text-slate-700 mb-1.5">2. Sisi kartu yang akan diunggah</label>
+<label for="cardSideSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Sisi identitas pertama</label>
 <select id="cardSideSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
 <option value="front">Kartu depan</option><option value="back">Kartu belakang</option>
 </select>
-<p class="text-[11px] text-slate-500 mt-1.5">Unggah sisi depan dan belakang secara terpisah. Keduanya akan dicetak berdampingan dengan ukuran yang sama.</p>
+<p class="text-[11px] text-slate-500 mt-1.5">Pilih sisi foto pertama. Setelah masuk, kamu bisa menambahkan sisi satunya lewat tombol pada kartu ini. Jika hanya satu sisi, hasil PDF tetap satu kartu ukuran standar di tengah atas halaman.</p>
 </div>
 <p class="text-[11px] text-slate-500 mt-2" id="uploadKindHelp">Dokumen biasa akan menjadi satu halaman penuh sesuai ukuran kertas.</p>
 <div class="mt-3 flex flex-wrap justify-center gap-2 text-[11px] text-slate-500">
@@ -686,10 +686,12 @@
         const uploadKindHelp = document.getElementById('uploadKindHelp');
         let pendingUploadMode = 'normal';
         let pendingCardSide = 'front';
+        let pendingCardGroupId = null;
+        let pendingCardInsertAfterId = null;
         uploadKindSelect.addEventListener('change', () => {
             pendingUploadMode = uploadKindSelect.value === 'card' ? 'card' : 'normal';
             cardSideChooser.classList.toggle('hidden', pendingUploadMode !== 'card');
-            uploadKindHelp.textContent = pendingUploadMode === 'card' ? 'Setiap foto adalah satu sisi kartu. Pilih depan atau belakang sebelum memilih foto/kamera.' : 'Dokumen biasa akan menjadi satu halaman penuh sesuai ukuran kertas.';
+            uploadKindHelp.textContent = pendingUploadMode === 'card' ? 'Foto pertama akan ditempatkan pada sisi yang dipilih. Setelah itu kamu bisa menambahkan sisi sebaliknya dari daftar dokumen.' : 'Dokumen biasa akan menjadi satu halaman penuh sesuai ukuran kertas.';
         });
         cardSideSelect.addEventListener('change', () => { pendingCardSide = cardSideSelect.value === 'back' ? 'back' : 'front'; });
         const btnResetAll = document.getElementById('btnResetAll');
@@ -1743,10 +1745,19 @@
 
             if (validFiles.length === 0) {
                 showToast('Format tidak didukung. Pilih PDF, JPG, PNG, atau WEBP.', 'error');
+                pendingCardInsertAfterId = null;
+                pendingCardGroupId = null;
                 return;
             }
 
+            const insertAfterId = pendingCardInsertAfterId;
+            const inheritedCardGroupId = pendingCardGroupId;
+            pendingCardInsertAfterId = null;
+            pendingCardGroupId = null;
+            const anchorIndex = insertAfterId ? state.items.findIndex(x => x.id === insertAfterId) : -1;
+            let cardInsertAt = anchorIndex >= 0 ? anchorIndex + 1 : -1;
             const newlyAddedImageIndices = [];
+            const newlyAddedPdfIndices = [];
             let addedCount = 0;
             loadingOverlay.classList.remove('hidden');
             loadingOverlay.style.display = 'flex';
@@ -1779,6 +1790,7 @@
                                 totalPages: pdfMeta.totalPages, selectedPages: allPages,
                                 rotation: 0, thumbnailUrl: pdfMeta.thumbnailUrl, arrayBuffer
                             });
+                            newlyAddedPdfIndices.push(state.items.length - 1);
                             addedCount++;
                         } else {
                             const originalDataUrl = await readDataUrl(file);
@@ -1790,15 +1802,23 @@
                             const previewScan = renderPerspectiveScannedDataUrl(
                                 imgEl, 0, initialQuad, 'natural', 1200, 0.85, defaultEnhance
                             );
-                            state.items.push({
+                            const newImageItem = {
                                 id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
                                 name: file.name, type: 'image', size: file.size, receivedAt: Date.now() + idx, lastModified: file.lastModified || Date.now(), pageMode: pendingUploadMode, cardSide: pendingUploadMode === 'card' ? pendingCardSide : null,
+                                cardGroupId: pendingUploadMode === 'card' ? (inheritedCardGroupId || ('cardgrp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))) : null,
                                 totalPages: 1, selectedPages: [1], rotation: 0, orientation: 'auto',
                                 originalDataUrl, quad: initialQuad, quadDetection: 'manual', filterMode: 'natural',
                                 removeShadow: true, sharpenText: true, enhanceMode: 'auto',
                                 isScanned: true, thumbnailUrl: previewScan.dataUrl
-                            });
-                            newlyAddedImageIndices.push(state.items.length - 1);
+                            };
+                            if (pendingUploadMode === 'card' && cardInsertAt >= 0) {
+                                state.items.splice(cardInsertAt, 0, newImageItem);
+                                newlyAddedImageIndices.push(cardInsertAt);
+                                cardInsertAt++;
+                            } else {
+                                state.items.push(newImageItem);
+                                newlyAddedImageIndices.push(state.items.length - 1);
+                            }
                             addedCount++;
                         }
                     } catch (fileError) {
@@ -1811,6 +1831,8 @@
                 if (newlyAddedImageIndices.length > 0) {
                     state.cropQueue = newlyAddedImageIndices.slice(1);
                     openCropModal(newlyAddedImageIndices[0]);
+                } else if (newlyAddedPdfIndices.length > 0) {
+                    openPdfPagesModal(newlyAddedPdfIndices[0]);
                 } else if (addedCount > 0) {
                     showToast(`${addedCount} dokumen berhasil dimuat.`, 'success');
                 }
@@ -1937,9 +1959,10 @@
         // Input capture="environment" meminta kamera belakang pada browser mobile yang mendukungnya.
         btnOpenCamera.addEventListener('click', (e) => {
             e.stopPropagation();
+            pendingCardInsertAfterId = null; pendingCardGroupId = null;
             openNativePicker(cameraInput);
         });
-        btnAddMoreCamera.addEventListener('click', () => openNativePicker(cameraInput));
+        btnAddMoreCamera.addEventListener('click', () => { pendingCardInsertAfterId = null; pendingCardGroupId = null; openNativePicker(cameraInput); });
         btnCloseCameraModal.addEventListener('click', stopCameraStream);
 
         cameraVideo.addEventListener('click', async (event) => {
@@ -2007,7 +2030,7 @@
                 state.items.push({
                     id: 'cam_' + Date.now(),
                     name: `Scan_Kamera_${timestamp}.jpg`,
-                    type: 'image', pageMode: 'normal',
+                    type: 'image', pageMode: pendingUploadMode, cardSide: pendingUploadMode === 'card' ? pendingCardSide : null,
                     size: Math.round(dataUrl.length * 0.75),
                     totalPages: 1,
                     selectedPages: [1],
@@ -2097,6 +2120,36 @@
         }
         window.changeItemPageMode = changeItemPageMode;
 
+        function changeItemCardSide(index, side) {
+            const item = state.items[index];
+            if (!item || item.type !== 'image' || item.pageMode !== 'card') return;
+            item.cardSide = side === 'back' ? 'back' : 'front';
+            renderFileList();
+        }
+        window.changeItemCardSide = changeItemCardSide;
+
+        function addMissingCardSide(index, side, source) {
+            const item = state.items[index];
+            if (!item || item.type !== 'image' || item.pageMode !== 'card') return;
+            const groupId = item.cardGroupId || ('cardgrp_' + item.id);
+            item.cardGroupId = groupId;
+            const alreadyExists = state.items.some((other, otherIndex) => otherIndex !== index && other.type === 'image' && other.pageMode === 'card' && other.cardGroupId === groupId && other.cardSide === side);
+            if (alreadyExists) {
+                showToast('Sisi tersebut sudah ditambahkan.', 'info');
+                return;
+            }
+            pendingUploadMode = 'card';
+            pendingCardSide = side;
+            pendingCardGroupId = groupId;
+            pendingCardInsertAfterId = item.id;
+            if (uploadKindSelect) uploadKindSelect.value = 'card';
+            if (cardSideSelect) cardSideSelect.value = side;
+            if (cardSideChooser) cardSideChooser.classList.remove('hidden');
+            if (uploadKindHelp) uploadKindHelp.textContent = 'Menambahkan sisi ' + (side === 'back' ? 'belakang' : 'depan') + ' pada identitas yang sama.';
+            openNativePicker(source === 'camera' ? cameraInput : fileInput);
+        }
+        window.addMissingCardSide = addMissingCardSide;
+
         function renderFileList() {
             fileList.innerHTML = '';
             const selectedPaperLabel = PAPER_SIZES_PT[paperSizeSelect.value]?.label || 'A4';
@@ -2157,6 +2210,19 @@
                         <option value="portrait" ${item.orientation === 'portrait' ? 'selected' : ''}>Portrait</option>
                         <option value="landscape" ${item.orientation === 'landscape' ? 'selected' : ''}>Landscape</option>
                     </select>
+                ` : '';
+
+                // Kontrol ini harus dibuat di setiap item sebelum dipakai di template.
+                const pageModeControl = item.type === 'image' ? `
+                    <select onchange="changeItemPageMode(${index}, this.value)" title="Jenis dokumen" class="text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg px-2 py-2 border border-indigo-100 focus:outline-none">
+                        <option value="normal" ${item.pageMode !== 'card' ? 'selected' : ''}>Dokumen biasa</option>
+                        <option value="card" ${item.pageMode === 'card' ? 'selected' : ''}>Kartu identitas</option>
+                    </select>
+                    ${item.pageMode === 'card' ? (() => {
+                        const oppositeSide = item.cardSide === 'back' ? 'front' : 'back';
+                        const hasOpposite = !!item.cardGroupId && state.items.some((other, otherIndex) => otherIndex !== index && other.type === 'image' && other.pageMode === 'card' && other.cardGroupId === item.cardGroupId && other.cardSide === oppositeSide);
+                        return hasOpposite ? `<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-2">Depan & belakang lengkap</span>` : `<div class="flex flex-wrap items-center gap-1"><button type="button" onclick="addMissingCardSide(${index}, '${oppositeSide}', 'file')" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg px-2.5 py-2">+ Tambah ${oppositeSide === 'back' ? 'belakang' : 'depan'}</button><button type="button" onclick="addMissingCardSide(${index}, '${oppositeSide}', 'camera')" title="Foto sisi ${oppositeSide === 'back' ? 'belakang' : 'depan'} dengan kamera" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg px-2.5 py-2"><i data-lucide="camera" class="w-3.5 h-3.5"></i></button></div>`;
+                    })() : ''}
                 ` : '';
 
                 card.innerHTML = `
@@ -3155,12 +3221,17 @@
                             const firstItem = state.items[j];
                             const firstResult = j === i ? processed : await processImageForPdf(firstItem, qualityMode);
                             const secondItem = state.items[j + 1];
-                            const hasPair = secondItem && secondItem.type === 'image' && secondItem.pageMode === 'card' && firstItem.cardSide !== secondItem.cardSide;
-                            await drawCardOnPage(mergedPdf, page, firstResult.dataUrl, hasPair ? x1 : (pageW-cardW)/2, rowY, cardW, cardH);
-                            j++;
+                            const sameIdentityGroup = secondItem && (!firstItem.cardGroupId || !secondItem.cardGroupId || firstItem.cardGroupId === secondItem.cardGroupId);
+                            const hasPair = secondItem && secondItem.type === 'image' && secondItem.pageMode === 'card' && firstItem.cardSide !== secondItem.cardSide && sameIdentityGroup;
                             if (hasPair) {
                                 const secondResult = await processImageForPdf(secondItem, qualityMode);
-                                await drawCardOnPage(mergedPdf, page, secondResult.dataUrl, x2, rowY, cardW, cardH);
+                                const frontResult = firstItem.cardSide === 'front' ? firstResult : secondResult;
+                                const backResult = firstItem.cardSide === 'back' ? firstResult : secondResult;
+                                await drawCardOnPage(mergedPdf, page, frontResult.dataUrl, x1, rowY, cardW, cardH);
+                                await drawCardOnPage(mergedPdf, page, backResult.dataUrl, x2, rowY, cardW, cardH);
+                                j += 2;
+                            } else {
+                                await drawCardOnPage(mergedPdf, page, firstResult.dataUrl, (pageW-cardW)/2, rowY, cardW, cardH);
                                 j++;
                             }
                             rowY -= cardH + gapY;
@@ -3411,6 +3482,7 @@
         btnSelectFiles.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
+            pendingCardInsertAfterId = null; pendingCardGroupId = null;
             openNativePicker(fileInput);
         });
         dropZone.addEventListener('click', (e) => {
@@ -3428,7 +3500,7 @@
             control.addEventListener('click', (e) => e.stopPropagation());
             control.addEventListener('pointerdown', (e) => e.stopPropagation());
         });
-        btnAddMore.addEventListener('click', () => openNativePicker(fileInput));
+        btnAddMore.addEventListener('click', () => { pendingCardInsertAfterId = null; pendingCardGroupId = null; openNativePicker(fileInput); });
 
         fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files.length) handleFiles(e.target.files);
