@@ -141,7 +141,7 @@
 </div>
 <h2 class="text-base sm:text-xl font-bold text-slate-800">Upload Foto Galeri, PDF, atau Jepret Kamera</h2>
 <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2 leading-relaxed">
-                    Mendukung <span class="font-semibold text-slate-700">PDF, JPG, PNG, WEBP</span>. AI otomatis mengenali 4 sudut kertas/kartu, menghapus bayangan HP saat foto malam, dan mempertajam teks 100% lokal.
+                    Mendukung <span class="font-semibold text-slate-700">PDF, JPG, PNG, WEBP</span>. Kamera bawaan HP untuk mengambil foto; deteksi lokal membantu menemukan 4 sudut kertas/kartu dan mengunci crop otomatis. Penyempurnaan dasar berjalan lokal.
                 </p>
 <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto">
 <button class="flex-1 sm:flex-initial px-4 sm:px-5 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base" id="btnSelectFiles" type="button">
@@ -309,7 +309,7 @@
 <!-- Footer Ringkas -->
 <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white px-4">
 <p class="font-semibold text-slate-600 mb-1">GabungPDF Pro <span class="text-brand-600">( by. Merki Aryanto )</span></p>
-<p>Semua AI Segmentasi Kertas, Hapus Bayangan Malam, Pertajam Teks, &amp; Penggabungan PDF berjalan 100% lokal di perangkatmu.</p>
+<p>Deteksi sudut dan pengolahan dasar berjalan lokal di perangkat. Pemrosesan AI cloud akan tersedia setelah server AI terintegrasi.</p>
 </footer>
 <!-- Modal Kamera Live Layar Penuh -->
 <div class="fixed inset-0 z-50 hidden bg-black text-white flex flex-col" id="cameraModal">
@@ -373,7 +373,10 @@
 </div>
 <button class="px-3 py-1.5 rounded-xl bg-brand-600/25 hover:bg-brand-600/35 text-brand-300 border border-brand-500/50 text-xs font-bold flex items-center gap-1.5 shrink-0" id="btnAutoDetectCrop" type="button">
 <i class="w-3.5 h-3.5" data-lucide="wand-2"></i>
-<span>Auto AI Kertas</span>
+<span>Deteksi Lokal &amp; Kunci</span>
+</button>
+<button class="px-3 py-1.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-700 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnLockCrop" type="button" aria-pressed="true">
+<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Sudut Terkunci</span>
 </button>
 <button class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnFullCrop" type="button">
 <i class="w-3.5 h-3.5" data-lucide="maximize-2"></i>
@@ -690,6 +693,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
         const btnApplyCrop = document.getElementById('btnApplyCrop');
         const btnAutoDetectCrop = document.getElementById('btnAutoDetectCrop');
         const btnFullCrop = document.getElementById('btnFullCrop');
+        const btnLockCrop = document.getElementById('btnLockCrop');
         const btnRotateInCrop = document.getElementById('btnRotateInCrop');
         const scanFilterSelect = document.getElementById('scanFilterSelect');
         const toggleRemoveShadow = document.getElementById('toggleRemoveShadow');
@@ -1813,7 +1817,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
                                 id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
                                 name: file.name, type: 'image', size: file.size,
                                 totalPages: 1, selectedPages: [1], rotation: 0, orientation: 'auto',
-                                originalDataUrl, quad: detectedQuad, filterMode: 'natural',
+                                originalDataUrl, quad: detectedQuad, quadLocked: true, quadDetection: 'local', filterMode: 'natural',
                                 removeShadow: true, sharpenText: true, enhanceMode: 'auto',
                                 isScanned: true, thumbnailUrl: previewScan.dataUrl
                             });
@@ -1952,11 +1956,13 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             cameraModal.classList.add('hidden');
         }
 
+        // Gunakan antarmuka kamera bawaan HP (bukan preview kamera di dalam halaman).
+        // Input capture="environment" meminta kamera belakang pada browser mobile yang mendukungnya.
         btnOpenCamera.addEventListener('click', (e) => {
             e.stopPropagation();
-            startCameraStream();
+            openNativePicker(cameraInput);
         });
-        btnAddMoreCamera.addEventListener('click', startCameraStream);
+        btnAddMoreCamera.addEventListener('click', () => openNativePicker(cameraInput));
         btnCloseCameraModal.addEventListener('click', stopCameraStream);
 
         cameraVideo.addEventListener('click', async (event) => {
@@ -2273,6 +2279,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             return {
                 rotation: cs.rotation,
                 quad: cloneQuad(cs.quad),
+                quadLocked: cs.quadLocked,
                 filterMode: cs.filterMode,
                 removeShadow: cs.removeShadow,
                 sharpenText: cs.sharpenText,
@@ -2287,6 +2294,16 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             enhanceModeSelect.value = cs.enhanceMode;
             if (btnCropUndo) btnCropUndo.disabled = cs.historyIndex <= 0;
             if (btnCropRedo) btnCropRedo.disabled = cs.historyIndex < 0 || cs.historyIndex >= cs.history.length - 1;
+            if (btnLockCrop) {
+                btnLockCrop.setAttribute('aria-pressed', cs.quadLocked ? 'true' : 'false');
+                btnLockCrop.innerHTML = cs.quadLocked
+                    ? '<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Sudut Terkunci</span>'
+                    : '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Buka Kunci Sudut</span>';
+                btnLockCrop.className = cs.quadLocked
+                    ? 'px-3 py-1.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-700 text-xs font-semibold flex items-center gap-1.5 shrink-0'
+                    : 'px-3 py-1.5 rounded-xl bg-amber-900/70 hover:bg-amber-800 text-amber-100 border border-amber-700 text-xs font-semibold flex items-center gap-1.5 shrink-0';
+                if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+            }
         }
         function pushCropHistory() {
             const cs = state.cropSession;
@@ -2306,6 +2323,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             const snap = cs.history[index];
             cs.rotation = snap.rotation;
             cs.quad = cloneQuad(snap.quad);
+            cs.quadLocked = snap.quadLocked !== false;
             cs.filterMode = snap.filterMode;
             cs.removeShadow = snap.removeShadow;
             cs.sharpenText = snap.sharpenText;
@@ -2339,6 +2357,8 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
                 sharpenText: item.sharpenText !== false,
                 enhanceMode: item.enhanceMode || 'auto',
                 quad: cloneQuad(item.quad || autoDetectDocumentQuad(imgEl, item.rotation || 0)),
+                quadLocked: item.quadLocked !== false,
+                quadDetection: item.quadDetection || 'local',
                 displayRect: { x: 0, y: 0, w: 0, h: 0 },
                 activeHandle: null,
                 startPointer: { x: 0, y: 0 },
@@ -2354,7 +2374,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — Atur 4 sudut dan 4 sisi, bersihkan bayangan & perjelas teks`;
+            cropFileSubtitle.textContent = `${item.name} — Sudut terdeteksi lokal dan terkunci; buka kunci untuk koreksi manual`;
             cropModal.classList.remove('hidden');
             requestAnimationFrame(() => drawCropCanvas());
         };
@@ -2614,6 +2634,7 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
 
         function hitTestQuad(px, py) {
             const cs = state.cropSession;
+            if (cs.quadLocked) return null;
             const { x: ox, y: oy, w: dw, h: dh } = cs.displayRect;
             const pts = {
                 tl: { x: ox + cs.quad.tl.x * dw, y: oy + cs.quad.tl.y * dh },
@@ -2738,14 +2759,25 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             const cs = state.cropSession;
             if (!cs.imgEl) return;
             cs.quad = autoDetectDocumentQuad(cs.imgEl, cs.rotation);
+            cs.quadDetection = 'local';
+            cs.quadLocked = true;
             pushCropHistory();
             drawCropCanvas();
-            const engineLabel = window.aiSegmenter ? 'AI Deep Vision' : (window.cvReady ? 'AI OpenCV' : 'Deteksi Lokal');
-            showToast(`4 sudut kertas dikunci dengan ${engineLabel}.`, 'info');
+            showToast('Empat sudut kertas dideteksi secara lokal dan dikunci. Pilih Buka Kunci Sudut jika perlu koreksi manual.', 'success');
+        });
+
+        if (btnLockCrop) btnLockCrop.addEventListener('click', () => {
+            const cs = state.cropSession;
+            cs.quadLocked = !cs.quadLocked;
+            pushCropHistory();
+            syncCropControls();
+            drawCropCanvas();
+            showToast(cs.quadLocked ? 'Sudut kertas dikunci.' : 'Sudut dibuka. Geser titik atau sisi untuk koreksi manual.', 'info');
         });
 
         btnFullCrop.addEventListener('click', () => {
             state.cropSession.quad = fullQuad();
+            state.cropSession.quadLocked = false;
             pushCropHistory();
             drawCropCanvas();
         });
@@ -2803,6 +2835,8 @@ Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblur
             setTimeout(() => {
                 item.rotation = cs.rotation;
                 item.quad = cloneQuad(cs.quad);
+                item.quadLocked = cs.quadLocked;
+                item.quadDetection = cs.quadDetection || 'local';
                 item.filterMode = cs.filterMode;
                 item.removeShadow = cs.removeShadow;
                 item.sharpenText = cs.sharpenText;
