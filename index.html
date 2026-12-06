@@ -242,7 +242,12 @@
 <span class="block text-xs text-indigo-800/80 mt-0.5">Pilih dua foto kartu secara berurutan (depan lalu belakang). Keduanya ditata dalam satu halaman A4 dengan ukuran kartu standar 85,6 × 54 mm.</span>
 </span>
 </label>
-<p class="text-[11px] text-indigo-700">Urutkan foto depan tepat sebelum foto belakang. Jika jumlah foto ganjil, foto terakhir tetap dibuat sebagai satu kartu.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+<div><label for="cardPerPageSelect" class="block text-[11px] font-semibold text-indigo-900 mb-1">Jumlah kartu per halaman A4</label>
+<select id="cardPerPageSelect" class="w-full rounded-lg border border-indigo-200 bg-white px-2.5 py-2 text-xs text-indigo-950"><option value="2" selected>2 kartu berdampingan</option><option value="1">1 kartu per halaman</option></select></div>
+<div class="text-[11px] text-indigo-800 self-end">Ukuran cetak dikunci: 85,60 × 53,98 mm per kartu. Foto akan dipaskan tanpa mengubah rasio.</div>
+</div>
+<p class="text-[11px] text-indigo-700">Mode 2 kartu: urutkan foto berpasangan (depan lalu belakang, atau dua kartu berbeda). Sisa foto otomatis berlanjut ke halaman A4 berikutnya.</p>
 </div>
 <div class="grid grid-cols-2 gap-3">
 <div>
@@ -347,7 +352,7 @@
 </button>
 <div class="text-center min-w-0 flex-1">
 <h4 class="font-bold text-xs sm:text-sm truncate">Sesuaikan Batas &amp; Rapikan Dokumen</h4>
-<p class="text-[11px] text-slate-400 truncate" id="cropFileSubtitle">Geser 4 sudut • Bersihkan kertas & pertajam tulisan</p>
+<p class="text-[11px] text-slate-400 truncate" id="cropFileSubtitle">Geser 4 sudut atau 4 sisi • Cocokkan batas kertas bergelombang</p>
 </div>
 <button class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md shrink-0" id="btnApplyCrop" type="button">
 <i class="w-4 h-4" data-lucide="check"></i>
@@ -362,6 +367,10 @@
 <div class="px-3 sm:px-6 py-2.5 sm:py-3 bg-slate-900 border-t border-slate-800 flex flex-col gap-2.5 shrink-0 max-h-[54vh] overflow-y-auto">
 <!-- Baris 1: Aksi Cepat Batas Kertas AI & Filter -->
 <div class="flex items-center justify-between gap-1.5 overflow-x-auto pb-0.5">
+<div class="flex items-center gap-1 shrink-0">
+<button id="btnCropUndo" type="button" disabled title="Undo (Ctrl+Z)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold disabled:opacity-35"><i data-lucide="undo-2" class="w-3.5 h-3.5 inline"></i> Undo</button>
+<button id="btnCropRedo" type="button" disabled title="Redo (Ctrl+Y)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold disabled:opacity-35"><i data-lucide="redo-2" class="w-3.5 h-3.5 inline"></i> Redo</button>
+</div>
 <button class="px-3 py-1.5 rounded-xl bg-brand-600/25 hover:bg-brand-600/35 text-brand-300 border border-brand-500/50 text-xs font-bold flex items-center gap-1.5 shrink-0" id="btnAutoDetectCrop" type="button">
 <i class="w-3.5 h-3.5" data-lucide="wand-2"></i>
 <span>Auto AI Kertas</span>
@@ -398,6 +407,10 @@
 <option value="max">Maksimal (Lambat)</option>
 </select>
 </div>
+</div>
+<div class="rounded-xl border border-violet-500/30 bg-violet-950/40 p-2.5 text-[10px] sm:text-[11px] text-violet-100 leading-relaxed">
+<strong class="text-violet-200">AI Restoration Online — tahap integrasi server.</strong>
+Model AI khusus untuk dewarping, deshadowing, appearance enhancement, dan deblurring akan diproses di server setelah endpoint AI dihubungkan. Kontrol di bawah ini tetap berjalan lokal/offline; aplikasi tidak akan mengaku menjalankan AI cloud sebelum layanan benar-benar aktif.
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
 <!-- Toggle Hapus Bayangan -->
@@ -622,7 +635,9 @@
                 activeHandle: null,
                 startPointer: { x: 0, y: 0 },
                 currentPointer: null,
-                startQuad: null
+                startQuad: null,
+                history: [],
+                historyIndex: -1
             },
             pdfPagesSession: {
                 itemIndex: null,
@@ -680,6 +695,9 @@
         const toggleRemoveShadow = document.getElementById('toggleRemoveShadow');
         const toggleSharpenText = document.getElementById('toggleSharpenText');
         const enhanceModeSelect = document.getElementById('enhanceModeSelect');
+        const btnCropUndo = document.getElementById('btnCropUndo');
+        const btnCropRedo = document.getElementById('btnCropRedo');
+        const cardPerPageSelect = document.getElementById('cardPerPageSelect');
 
         // PDF Pages Modal
         const pdfPagesModal = document.getElementById('pdfPagesModal');
@@ -2250,6 +2268,62 @@
             showToast('Berkas dihapus dari daftar.', 'info');
         };
 
+        // Riwayat edit: menyimpan kondisi crop, rotasi, filter, dan opsi peningkatan.
+        function getCropSnapshot(cs = state.cropSession) {
+            return {
+                rotation: cs.rotation,
+                quad: cloneQuad(cs.quad),
+                filterMode: cs.filterMode,
+                removeShadow: cs.removeShadow,
+                sharpenText: cs.sharpenText,
+                enhanceMode: cs.enhanceMode
+            };
+        }
+        function syncCropControls() {
+            const cs = state.cropSession;
+            scanFilterSelect.value = cs.filterMode;
+            toggleRemoveShadow.checked = cs.removeShadow;
+            toggleSharpenText.checked = cs.sharpenText;
+            enhanceModeSelect.value = cs.enhanceMode;
+            if (btnCropUndo) btnCropUndo.disabled = cs.historyIndex <= 0;
+            if (btnCropRedo) btnCropRedo.disabled = cs.historyIndex < 0 || cs.historyIndex >= cs.history.length - 1;
+        }
+        function pushCropHistory() {
+            const cs = state.cropSession;
+            if (!cs.history) cs.history = [];
+            const snap = getCropSnapshot(cs);
+            const last = cs.history[cs.historyIndex];
+            if (last && JSON.stringify(last) === JSON.stringify(snap)) return;
+            cs.history = cs.history.slice(0, cs.historyIndex + 1);
+            cs.history.push(snap);
+            if (cs.history.length > 60) cs.history.shift();
+            cs.historyIndex = cs.history.length - 1;
+            syncCropControls();
+        }
+        function restoreCropHistory(index) {
+            const cs = state.cropSession;
+            if (index < 0 || index >= cs.history.length) return;
+            const snap = cs.history[index];
+            cs.rotation = snap.rotation;
+            cs.quad = cloneQuad(snap.quad);
+            cs.filterMode = snap.filterMode;
+            cs.removeShadow = snap.removeShadow;
+            cs.sharpenText = snap.sharpenText;
+            cs.enhanceMode = snap.enhanceMode;
+            cs.historyIndex = index;
+            syncCropControls();
+            drawCropCanvas();
+        }
+        function cropUndo() { const cs = state.cropSession; if (cs.historyIndex > 0) restoreCropHistory(cs.historyIndex - 1); }
+        function cropRedo() { const cs = state.cropSession; if (cs.historyIndex < cs.history.length - 1) restoreCropHistory(cs.historyIndex + 1); }
+        if (btnCropUndo) btnCropUndo.addEventListener('click', cropUndo);
+        if (btnCropRedo) btnCropRedo.addEventListener('click', cropRedo);
+        document.addEventListener('keydown', (e) => {
+            if (cropModal.classList.contains('hidden') || !(e.ctrlKey || e.metaKey)) return;
+            if (e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); cropUndo(); }
+            else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); cropRedo(); }
+        });
+
         // ================= MODAL CROP & PENYEMPURNAAN (DI DALAM MENU EDIT) =================
         window.openCropModal = async function(index) {
             const item = state.items[index];
@@ -2269,15 +2343,18 @@
                 activeHandle: null,
                 startPointer: { x: 0, y: 0 },
                 currentPointer: null,
-                startQuad: null
+                startQuad: null,
+                history: [],
+                historyIndex: -1
             };
+            pushCropHistory();
 
             scanFilterSelect.value = state.cropSession.filterMode;
             toggleRemoveShadow.checked = state.cropSession.removeShadow;
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — Atur 4 sudut, hapus bayangan & perjelas teks`;
+            cropFileSubtitle.textContent = `${item.name} — Atur 4 sudut dan 4 sisi, bersihkan bayangan & perjelas teks`;
             cropModal.classList.remove('hidden');
             requestAnimationFrame(() => drawCropCanvas());
         };
@@ -2637,6 +2714,7 @@
 
         function onCropPointerUp() {
             if (state.cropSession.activeHandle) {
+                pushCropHistory();
                 state.cropSession.activeHandle = null;
                 state.cropSession.startQuad = null;
                 state.cropSession.currentPointer = null;
@@ -2660,6 +2738,7 @@
             const cs = state.cropSession;
             if (!cs.imgEl) return;
             cs.quad = autoDetectDocumentQuad(cs.imgEl, cs.rotation);
+            pushCropHistory();
             drawCropCanvas();
             const engineLabel = window.aiSegmenter ? 'AI Deep Vision' : (window.cvReady ? 'AI OpenCV' : 'Deteksi Lokal');
             showToast(`4 sudut kertas dikunci dengan ${engineLabel}.`, 'info');
@@ -2667,6 +2746,7 @@
 
         btnFullCrop.addEventListener('click', () => {
             state.cropSession.quad = fullQuad();
+            pushCropHistory();
             drawCropCanvas();
         });
 
@@ -2674,26 +2754,31 @@
             const cs = state.cropSession;
             cs.rotation = (cs.rotation + 90) % 360;
             cs.quad = rotateQuad90CW(cs.quad);
+            pushCropHistory();
             drawCropCanvas();
         });
 
         scanFilterSelect.addEventListener('change', (e) => {
             state.cropSession.filterMode = e.target.value;
+            pushCropHistory();
             drawCropCanvas();
         });
 
         toggleRemoveShadow.addEventListener('change', (e) => {
             state.cropSession.removeShadow = e.target.checked;
+            pushCropHistory();
             drawCropCanvas();
         });
 
         toggleSharpenText.addEventListener('change', (e) => {
             state.cropSession.sharpenText = e.target.checked;
+            pushCropHistory();
             drawCropCanvas();
         });
 
         enhanceModeSelect.addEventListener('change', (e) => {
             state.cropSession.enhanceMode = e.target.value;
+            pushCropHistory();
             drawCropCanvas();
         });
 
@@ -2973,7 +3058,8 @@
                     const processed = await processImageForPdf(item, qualityMode);
                     const cardMode = !!(enableCardSheet && enableCardSheet.checked);
                     const nextItem = state.items[i + 1];
-                    const hasPair = cardMode && nextItem && nextItem.type === 'image';
+                    const cardsPerPage = cardPerPageSelect ? Number(cardPerPageSelect.value || 2) : 2;
+                    const hasPair = cardMode && cardsPerPage === 2 && nextItem && nextItem.type === 'image';
 
                     if (cardMode) {
                         // Mode kartu selalu memakai satu lembar A4 portrait, terlepas dari pilihan ukuran dokumen umum.
@@ -2981,7 +3067,7 @@
                         const cardPageHeight = PAPER_SIZES_PT.a4.long;
                         const page = mergedPdf.addPage([cardPageWidth, cardPageHeight]);
                         const mm = 72 / 25.4;
-                        const cardW = 85.6 * mm, cardH = 54 * mm, gap = 8 * mm;
+                        const cardW = 85.60 * mm, cardH = 53.98 * mm, gap = 8 * mm;
                         const totalW = cardW * (hasPair ? 2 : 1) + (hasPair ? gap : 0);
                         const left = (cardPageWidth - totalW) / 2;
                         const cardY = (cardPageHeight - cardH) / 2;
