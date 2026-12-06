@@ -320,7 +320,10 @@
 <div class="flex-1 bg-black flex items-center justify-center relative overflow-hidden">
 <video autoplay="" class="w-full h-full object-contain" id="cameraVideo" playsinline=""></video>
 <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-sky-400/70 rounded-xl flex items-end justify-center pb-3">
-<span class="bg-black/75 text-sky-200 text-xs px-3 py-1 rounded-full">Posisikan seluruh sudut kertas di dalam layar</span>
+<div class="flex flex-col items-center gap-2">
+<span id="cameraQualityBadge" class="bg-black/80 text-amber-200 text-xs px-3 py-1.5 rounded-full">Memeriksa fokus kamera…</span>
+<span class="bg-black/75 text-sky-200 text-xs px-3 py-1 rounded-full">Pastikan tulisan terlihat tajam dan seluruh sudut kertas masuk layar</span>
+</div>
 </div>
 </div>
 <div class="px-4 py-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-3 shrink-0">
@@ -344,7 +347,7 @@
 </button>
 <div class="text-center min-w-0 flex-1">
 <h4 class="font-bold text-xs sm:text-sm truncate">Sesuaikan Batas &amp; Rapikan Dokumen</h4>
-<p class="text-[11px] text-slate-400 truncate" id="cropFileSubtitle">Geser 4 sudut/sisi • Hapus bayangan malam</p>
+<p class="text-[11px] text-slate-400 truncate" id="cropFileSubtitle">Geser 4 sudut • Bersihkan kertas & pertajam tulisan</p>
 </div>
 <button class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md shrink-0" id="btnApplyCrop" type="button">
 <i class="w-4 h-4" data-lucide="check"></i>
@@ -373,9 +376,11 @@
 </button>
 <select class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none shrink-0" id="scanFilterSelect">
 <option value="natural">Warna Asli</option>
-<option value="paper_clean">Kertas Bersih</option>
+<option value="color_clean">Warna Bersih (Rekomendasi)</option>
+<option value="paper_clean">Kertas Putih</option>
 <option value="scan_doc">Scan Kontras</option>
-<option value="bw_doc">Hitam-Putih</option>
+<option value="bw_adaptive">Hitam-Putih Adaptif</option>
+<option value="bw_doc">Hitam-Putih Standar</option>
 </select>
 </div>
 <!-- Baris 2: Penyempurnaan Gambar (Hapus Bayangan Malam, Pertajam Teks & Mode) -->
@@ -383,7 +388,7 @@
 <div class="flex items-center justify-between gap-2">
 <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
 <i class="w-3.5 h-3.5" data-lucide="sparkles"></i>
-<span>Penyempurnaan Foto Malam &amp; Kerapian</span>
+<span>Penyempurnaan Kualitas Scan</span>
 </span>
 <div class="flex items-center gap-1.5">
 <label class="text-[11px] text-slate-400 hidden sm:inline" for="enhanceModeSelect">Mode:</label>
@@ -399,7 +404,7 @@
 <label class="flex items-center justify-between gap-2.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
 <div class="min-w-0">
 <span class="block text-xs font-bold text-slate-100 truncate">Hapus Bayangan (AI)</span>
-<span class="block text-[10px] text-slate-400 truncate">Ratakan bayangan HP &amp; lampu malam</span>
+<span class="block text-[10px] text-slate-400 truncate">Ratakan pencahayaan dan kurangi bayangan</span>
 </div>
 <div class="relative inline-flex items-center shrink-0">
 <input checked="" class="sr-only peer" id="toggleRemoveShadow" type="checkbox"/>
@@ -410,7 +415,7 @@
 <label class="flex items-center justify-between gap-2.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
 <div class="min-w-0">
 <span class="block text-xs font-bold text-slate-100 truncate">Pertajam &amp; Perjelas Teks</span>
-<span class="block text-[10px] text-slate-400 truncate">Angkat kontras huruf &amp; garis tipis</span>
+<span class="block text-[10px] text-slate-400 truncate">Pertajam teks tanpa berlebihan</span>
 </div>
 <div class="relative inline-flex items-center shrink-0">
 <input checked="" class="sr-only peer" id="toggleSharpenText" type="checkbox"/>
@@ -597,6 +602,7 @@
             customPresets: (() => { try { const value = JSON.parse(localStorage.getItem('gabungpdf_custom_presets') || '[]'); return Array.isArray(value) ? value.filter(v => typeof v === 'string') : []; } catch { return []; } })(),
             cameraStream: null,
             cameraFacingMode: 'environment',
+            cameraQualityTimer: null,
             cropQueue: [],
             cropSession: {
                 itemIndex: null,
@@ -1415,191 +1421,160 @@
             return [...b, 1];
         }
 
-        // ================= MESIN HAPUS BAYANGAN MALAM & PERTAJAM TEKS =================
+        // ================= MESIN PENYEMPURNAAN SCAN v10 =================
+        // Pemrosesan lokal di browser: tidak mengunggah foto ke server.
+        // Fokus: meratakan pencahayaan kertas sambil menjaga warna tinta, stempel,
+        // tanda tangan, dan elemen berwarna agar tidak ikut diputihkan.
         function applyShadowRemovalAndSharpen(canvas, options = {}) {
             const removeShadow = options.removeShadow !== false;
             const sharpenText = options.sharpenText !== false;
-            const enhanceMode = options.enhanceMode || 'auto'; // 'standard' | 'auto' | 'max'
+            const enhanceMode = options.enhanceMode || 'auto';
             const filterMode = options.filterMode || 'natural';
-
-            const w = canvas.width;
-            const h = canvas.height;
+            const w = canvas.width, h = canvas.height;
             if (w < 16 || h < 16) return;
 
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const clamp = (v, lo = 0, hi = 255) => Math.max(lo, Math.min(hi, v));
+            const smoothstep = (a, b, x) => {
+                const t = clamp((x - a) / Math.max(1, b - a), 0, 1);
+                return t * t * (3 - 2 * t);
+            };
 
-            // 1. Hapus Bayangan Berbasis Estimasi Iluminasi Latar (Illumination Normalization)
-            if (removeShadow) {
-                const shadowStrength = enhanceMode === 'max' ? 1.0 : (enhanceMode === 'auto' ? 0.85 : 0.55);
-                const bgRadius = Math.max(14, Math.min(48, Math.round(Math.min(w, h) * (enhanceMode === 'max' ? 0.065 : 0.045))));
+            // Estimasi pencahayaan lokal. Koreksi luminans, bukan masing-masing kanal,
+            // sehingga rona stempel/tinta berwarna relatif tetap terjaga.
+            if (removeShadow || filterMode === 'color_clean' || filterMode === 'paper_clean') {
+                const bgCanvas = document.createElement('canvas');
+                bgCanvas.width = w; bgCanvas.height = h;
+                const bgCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
+                const radius = enhanceMode === 'max' ? 42 : (enhanceMode === 'standard' ? 22 : 32);
+                bgCtx.filter = `blur(${radius}px)`;
+                bgCtx.drawImage(canvas, 0, 0);
+                bgCtx.filter = 'none';
 
-                let usedOpenCvShadow = false;
-                if (window.cvReady && window.cv) {
-                    let src = null, rgb = null, lab = null, planes = null, lMat = null, bgMat = null, normL = null, dstLab = null, dstRgb = null;
-                    try {
-                        src = cv.imread(canvas);
-                        rgb = new cv.Mat();
-                        cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB, 0);
+                const source = ctx.getImageData(0, 0, w, h);
+                const background = bgCtx.getImageData(0, 0, w, h).data;
+                const d = source.data;
+                const strengthBase = enhanceMode === 'max' ? 0.88 : (enhanceMode === 'standard' ? 0.52 : 0.72);
 
-                        lab = new cv.Mat();
-                        cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab, 0);
-
-                        planes = new cv.MatVector();
-                        cv.split(lab, planes);
-                        lMat = planes.get(0);
-
-                        const dilateKernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(11, 11));
-                        bgMat = new cv.Mat();
-                        cv.dilate(lMat, bgMat, dilateKernel);
-                        dilateKernel.delete();
-
-                        const kSize = (bgRadius % 2 === 0) ? bgRadius + 1 : bgRadius;
-                        cv.GaussianBlur(bgMat, bgMat, new cv.Size(kSize, kSize), 0, 0, cv.BORDER_REPLICATE);
-
-                        const lData = lMat.data;
-                        const bgData = bgMat.data;
-                        normL = new cv.Mat(h, w, cv.CV_8UC1);
-                        const outLData = normL.data;
-
-                        const targetL = enhanceMode === 'max' ? 236 : 228;
-                        for (let i = 0; i < lData.length; i++) {
-                            const bgVal = Math.max(45, bgData[i]);
-                            const corrected = Math.min(255, Math.max(0, (lData[i] / bgVal) * targetL));
-                            outLData[i] = Math.round(lData[i] * (1 - shadowStrength) + corrected * shadowStrength);
-                        }
-
-                        planes.set(0, normL);
-                        dstLab = new cv.Mat();
-                        cv.merge(planes, dstLab);
-
-                        dstRgb = new cv.Mat();
-                        cv.cvtColor(dstLab, dstRgb, cv.COLOR_Lab2RGB, 0);
-                        cv.imshow(canvas, dstRgb);
-                        usedOpenCvShadow = true;
-                    } catch (e) {
-                        console.warn('OpenCV shadow removal fallback:', e);
-                    } finally {
-                        if (src) src.delete();
-                        if (rgb) rgb.delete();
-                        if (lab) lab.delete();
-                        if (lMat) lMat.delete();
-                        if (bgMat) bgMat.delete();
-                        if (normL) normL.delete();
-                        if (dstLab) dstLab.delete();
-                        if (dstRgb) dstRgb.delete();
-                        if (planes) planes.delete();
-                    }
-                }
-
-                if (!usedOpenCvShadow) {
-                    const bgCanvas = document.createElement('canvas');
-                    bgCanvas.width = w;
-                    bgCanvas.height = h;
-                    const bctx = bgCanvas.getContext('2d');
-                    bctx.filter = `blur(${Math.max(10, Math.round(bgRadius * 0.7))}px) brightness(1.08)`;
-                    bctx.drawImage(canvas, 0, 0);
-
-                    const origData = ctx.getImageData(0, 0, w, h);
-                    const bgData = bctx.getImageData(0, 0, w, h).data;
-                    const d = origData.data;
-                    const targetVal = enhanceMode === 'max' ? 234 : 225;
-
-                    for (let i = 0; i < d.length; i += 4) {
-                        for (let c = 0; c < 3; c++) {
-                            const bVal = Math.max(50, bgData[i + c]);
-                            const cleanVal = Math.min(255, Math.max(0, (d[i + c] / bVal) * targetVal));
-                            d[i + c] = Math.round(d[i + c] * (1 - shadowStrength) + cleanVal * shadowStrength);
-                        }
-                    }
-                    ctx.putImageData(origData, 0, 0);
-                }
-            }
-
-            // 2. Pertajam & Perjelas Teks (Unsharp Mask)
-            if (sharpenText) {
-                const sharpAmount = enhanceMode === 'max' ? 0.65 : (enhanceMode === 'auto' ? 0.45 : 0.25);
-
-                let usedOpenCvSharp = false;
-                if (window.cvReady && window.cv) {
-                    let src = null, blurred = null, sharpened = null;
-                    try {
-                        src = cv.imread(canvas);
-                        blurred = new cv.Mat();
-                        cv.GaussianBlur(src, blurred, new cv.Size(0, 0), 1.4);
-                        sharpened = new cv.Mat();
-                        cv.addWeighted(src, 1 + sharpAmount, blurred, -sharpAmount, 0, sharpened);
-                        cv.imshow(canvas, sharpened);
-                        usedOpenCvSharp = true;
-                    } catch (e) {
-                        console.warn('OpenCV sharpen fallback:', e);
-                    } finally {
-                        if (src) src.delete();
-                        if (blurred) blurred.delete();
-                        if (sharpened) sharpened.delete();
-                    }
-                }
-
-                if (!usedOpenCvSharp) {
-                    const blurCanvas = document.createElement('canvas');
-                    blurCanvas.width = w;
-                    blurCanvas.height = h;
-                    const blCtx = blurCanvas.getContext('2d');
-                    blCtx.filter = 'blur(1.2px)';
-                    blCtx.drawImage(canvas, 0, 0);
-
-                    const mainImg = ctx.getImageData(0, 0, w, h);
-                    const blurData = blCtx.getImageData(0, 0, w, h).data;
-                    const d = mainImg.data;
-                    for (let i = 0; i < d.length; i += 4) {
-                        for (let c = 0; c < 3; c++) {
-                            const detail = d[i + c] - blurData[i + c];
-                            d[i + c] = Math.min(255, Math.max(0, Math.round(d[i + c] + detail * sharpAmount * 1.4)));
-                        }
-                    }
-                    ctx.putImageData(mainImg, 0, 0);
-                }
-            }
-
-            // Kertas Bersih: netralkan noda warna pucat pada latar tanpa menghapus tinta.
-            if (filterMode === 'paper_clean') {
-                const imgData = ctx.getImageData(0, 0, w, h);
-                const d = imgData.data;
                 for (let i = 0; i < d.length; i += 4) {
                     const r = d[i], g = d[i + 1], b = d[i + 2];
-                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
                     const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-                    if (lum > 92 && chroma < 62) {
-                        const strength = Math.min(0.94, Math.max(0, (lum - 82) / 175));
-                        const white = lum + (255 - lum) * strength * 0.88;
-                        d[i] = Math.min(255, Math.round(r * (1 - strength * 0.42) + white * strength * 0.42));
-                        d[i + 1] = Math.min(255, Math.round(g * (1 - strength * 0.42) + white * strength * 0.42));
-                        d[i + 2] = Math.min(255, Math.round(b * (1 - strength * 0.42) + white * strength * 0.42));
-                    } else if (lum < 150) {
-                        const ink = Math.max(0, (150 - lum) / 150);
-                        d[i] = Math.max(0, Math.round(r * (1 - ink * 0.10)));
-                        d[i + 1] = Math.max(0, Math.round(g * (1 - ink * 0.10)));
-                        d[i + 2] = Math.max(0, Math.round(b * (1 - ink * 0.10)));
-                    }
+                    const bgLum = Math.max(48, 0.2126 * background[i] + 0.7152 * background[i + 1] + 0.0722 * background[i + 2]);
+
+                    // Lindungi teks gelap dan tinta/stempel yang sangat berwarna.
+                    const paperLikelihood = smoothstep(62, 178, lum);
+                    const colorProtection = 1 - 0.82 * smoothstep(24, 100, chroma);
+                    const localUnevenness = clamp((246 - bgLum) / 150, 0, 1);
+                    const strength = strengthBase * paperLikelihood * colorProtection * (0.35 + 0.65 * localUnevenness);
+                    if (strength <= 0.002) continue;
+
+                    const targetLum = filterMode === 'paper_clean' ? 250 : 244;
+                    const correctedLum = clamp((lum / bgLum) * targetLum);
+                    const nextLum = clamp(lum * (1 - strength) + correctedLum * strength);
+                    const scale = lum > 1 ? nextLum / lum : 1;
+                    d[i] = clamp(r * scale);
+                    d[i + 1] = clamp(g * scale);
+                    d[i + 2] = clamp(b * scale);
                 }
-                ctx.putImageData(imgData, 0, 0);
+                ctx.putImageData(source, 0, 0);
             }
 
-            // Filter Scan Tambahan (Scan Kontras / Hitam-Putih)
-            if (filterMode === 'scan_doc' || filterMode === 'bw_doc') {
-                const imgData = ctx.getImageData(0, 0, w, h);
-                const d = imgData.data;
+            // Mode kertas putih: hanya menaikkan piksel netral-terang secara lembut.
+            // Warna pekat, tanda tangan, logo, dan stempel dilindungi.
+            if (filterMode === 'paper_clean') {
+                const img = ctx.getImageData(0, 0, w, h);
+                const d = img.data;
                 for (let i = 0; i < d.length; i += 4) {
-                    if (filterMode === 'bw_doc') {
-                        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                        const enhanced = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 144));
-                        d[i] = d[i + 1] = d[i + 2] = enhanced;
-                    } else {
-                        d[i]     = Math.min(255, Math.max(0, (d[i] - 128) * 1.18 + 134));
-                        d[i + 1] = Math.min(255, Math.max(0, (d[i + 1] - 128) * 1.18 + 134));
-                        d[i + 2] = Math.min(255, Math.max(0, (d[i + 2] - 128) * 1.18 + 134));
+                    const r = d[i], g = d[i + 1], b = d[i + 2];
+                    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+                    const mask = smoothstep(145, 225, lum) * (1 - smoothstep(28, 85, chroma));
+                    const amount = 0.62 * mask;
+                    d[i] = clamp(r + (255 - r) * amount);
+                    d[i + 1] = clamp(g + (255 - g) * amount);
+                    d[i + 2] = clamp(b + (255 - b) * amount);
+                }
+                ctx.putImageData(img, 0, 0);
+            }
+
+            // Scan kontras: tingkatkan keterbacaan tanpa mengubah foto menjadi biner.
+            if (filterMode === 'scan_doc') {
+                const img = ctx.getImageData(0, 0, w, h), d = img.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const lum = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+                    const factor = lum < 150 ? 1.13 : 1.06;
+                    const offset = lum < 150 ? -7 : 3;
+                    d[i] = clamp((d[i] - 128) * factor + 128 + offset);
+                    d[i + 1] = clamp((d[i + 1] - 128) * factor + 128 + offset);
+                    d[i + 2] = clamp((d[i + 2] - 128) * factor + 128 + offset);
+                }
+                ctx.putImageData(img, 0, 0);
+            }
+
+            // Hitam-putih adaptif: ambang mengikuti pencahayaan lokal agar bayangan
+            // tidak membuat sebagian halaman menjadi terlalu gelap.
+            if (filterMode === 'bw_adaptive') {
+                const grayCanvas = document.createElement('canvas');
+                grayCanvas.width = w; grayCanvas.height = h;
+                const gctx = grayCanvas.getContext('2d', { willReadFrequently: true });
+                gctx.drawImage(canvas, 0, 0);
+                const grayImg = gctx.getImageData(0, 0, w, h);
+                const gd = grayImg.data;
+                for (let i = 0; i < gd.length; i += 4) {
+                    const y = Math.round(0.2126 * gd[i] + 0.7152 * gd[i + 1] + 0.0722 * gd[i + 2]);
+                    gd[i] = gd[i + 1] = gd[i + 2] = y;
+                }
+                gctx.putImageData(grayImg, 0, 0);
+                const localCanvas = document.createElement('canvas');
+                localCanvas.width = w; localCanvas.height = h;
+                const lctx = localCanvas.getContext('2d', { willReadFrequently: true });
+                lctx.filter = `blur(${Math.max(8, Math.round(Math.min(w, h) * 0.012))}px)`;
+                lctx.drawImage(grayCanvas, 0, 0);
+                lctx.filter = 'none';
+                const local = lctx.getImageData(0, 0, w, h).data;
+                const src = gctx.getImageData(0, 0, w, h).data;
+                const out = ctx.createImageData(w, h), od = out.data;
+                const bias = enhanceMode === 'max' ? 15 : 19;
+                for (let i = 0; i < od.length; i += 4) {
+                    const threshold = local[i] - bias;
+                    const value = src[i] < threshold ? 0 : 255;
+                    od[i] = od[i + 1] = od[i + 2] = value;
+                    od[i + 3] = 255;
+                }
+                ctx.putImageData(out, 0, 0);
+            }
+
+            // Hitam-putih standar: grayscale + kontras lembut (bukan ambang adaptif).
+            if (filterMode === 'bw_doc') {
+                const img = ctx.getImageData(0, 0, w, h), d = img.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const gray = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+                    const value = clamp((gray - 128) * 1.42 + 145);
+                    d[i] = d[i + 1] = d[i + 2] = value;
+                }
+                ctx.putImageData(img, 0, 0);
+            }
+
+            // Unsharp mask ringan dengan ambang detail untuk mengurangi halo/noise.
+            if (sharpenText && filterMode !== 'bw_adaptive') {
+                const blurCanvas = document.createElement('canvas');
+                blurCanvas.width = w; blurCanvas.height = h;
+                const bctx = blurCanvas.getContext('2d', { willReadFrequently: true });
+                bctx.filter = 'blur(1.15px)';
+                bctx.drawImage(canvas, 0, 0);
+                bctx.filter = 'none';
+                const base = ctx.getImageData(0, 0, w, h);
+                const blur = bctx.getImageData(0, 0, w, h).data;
+                const d = base.data;
+                const amount = enhanceMode === 'max' ? 0.42 : (enhanceMode === 'standard' ? 0.20 : 0.32);
+                for (let i = 0; i < d.length; i += 4) {
+                    for (let c = 0; c < 3; c++) {
+                        const detail = d[i + c] - blur[i + c];
+                        if (Math.abs(detail) > 3.5) d[i + c] = clamp(d[i + c] + detail * amount);
                     }
                 }
-                ctx.putImageData(imgData, 0, 0);
+                ctx.putImageData(base, 0, 0);
             }
         }
 
@@ -1868,36 +1843,85 @@
             }
         }
 
+        function measureFrameSharpness(source) {
+            try {
+                const w = 320, h = Math.max(180, Math.round(320 * (source.videoHeight || source.height || 3) / (source.videoWidth || source.width || 4)));
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const cx = c.getContext('2d', { willReadFrequently: true });
+                cx.drawImage(source, 0, 0, w, h);
+                const { data } = cx.getImageData(0, 0, w, h);
+                const gray = new Float32Array(w * h);
+                for (let i = 0; i < gray.length; i++) {
+                    const p = i * 4;
+                    gray[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+                }
+                let sum = 0, sumSq = 0, n = 0;
+                for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) {
+                    const i = y * w + x;
+                    const lap = gray[i - w] + gray[i + w] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
+                    sum += lap; sumSq += lap * lap; n++;
+                }
+                const variance = Math.max(0, sumSq / Math.max(1, n) - Math.pow(sum / Math.max(1, n), 2));
+                return variance;
+            } catch (e) { return null; }
+        }
+
+        function updateCameraQuality() {
+            const badge = document.getElementById('cameraQualityBadge');
+            if (!badge || !cameraVideo.videoWidth) return;
+            const score = measureFrameSharpness(cameraVideo);
+            if (score === null) { badge.textContent = 'Kamera aktif — pastikan tulisan fokus'; return; }
+            if (score < 35) {
+                badge.textContent = '⚠ Fokus belum tajam — tahan HP dan ketuk layar untuk fokus';
+                badge.className = 'bg-rose-700/90 text-white text-xs px-3 py-1.5 rounded-full';
+            } else if (score < 85) {
+                badge.textContent = 'Fokus cukup — dekatkan cahaya dan tahan HP';
+                badge.className = 'bg-amber-600/90 text-white text-xs px-3 py-1.5 rounded-full';
+            } else {
+                badge.textContent = '✓ Detail terlihat tajam — siap difoto';
+                badge.className = 'bg-emerald-700/90 text-white text-xs px-3 py-1.5 rounded-full';
+            }
+        }
+
         async function startCameraStream() {
-            const ua = navigator.userAgent || '';
-            const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            const isAndroid = /Android/i.test(ua);
-
-            // Di ponsel, input kamera native lebih konsisten daripada membuka stream lalu
-            // mencoba memanggil pemilih file setelah proses async (yang dibatasi iOS).
-            if (isIOS || isAndroid) {
-                openNativePicker(cameraInput);
-                return;
-            }
-
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Kamera langsung tidak didukung browser ini. Membuka kamera bawaan perangkat.', 'warning');
                 openNativePicker(cameraInput);
                 return;
             }
-
             try {
                 if (state.cameraStream) state.cameraStream.getTracks().forEach(track => track.stop());
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: state.cameraFacingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    video: {
+                        facingMode: { ideal: state.cameraFacingMode },
+                        width: { ideal: 3840 }, height: { ideal: 2160 },
+                        frameRate: { ideal: 30, max: 30 }
+                    },
                     audio: false
                 });
                 state.cameraStream = stream;
                 cameraVideo.srcObject = stream;
                 cameraModal.classList.remove('hidden');
                 try { await cameraVideo.play(); } catch (playError) { console.warn('Video menunggu izin/play:', playError); }
+
+                const track = stream.getVideoTracks()[0];
+                if (track && track.getCapabilities) {
+                    const caps = track.getCapabilities();
+                    const advanced = {};
+                    if (caps.focusMode && caps.focusMode.includes('continuous')) advanced.focusMode = 'continuous';
+                    if (caps.exposureMode && caps.exposureMode.includes('continuous')) advanced.exposureMode = 'continuous';
+                    if (Object.keys(advanced).length) {
+                        try { await track.applyConstraints({ advanced: [advanced] }); } catch (e) { console.info('Mode fokus otomatis tidak tersedia:', e); }
+                    }
+                }
+                if (state.cameraQualityTimer) clearInterval(state.cameraQualityTimer);
+                state.cameraQualityTimer = setInterval(updateCameraQuality, 700);
+                updateCameraQuality();
             } catch (error) {
                 console.warn('Kamera langsung tidak tersedia:', error);
-                showToast('Kamera langsung tidak dapat dibuka. Izinkan akses kamera atau gunakan tombol kamera native.', 'warning');
+                showToast('Kamera langsung gagal dibuka. Periksa izin kamera; kami membuka kamera bawaan perangkat.', 'warning');
+                openNativePicker(cameraInput);
             }
         }
 
@@ -1917,52 +1941,95 @@
         btnAddMoreCamera.addEventListener('click', startCameraStream);
         btnCloseCameraModal.addEventListener('click', stopCameraStream);
 
+        cameraVideo.addEventListener('click', async (event) => {
+            const track = state.cameraStream && state.cameraStream.getVideoTracks()[0];
+            if (!track || !track.getCapabilities || !track.applyConstraints) return;
+            const caps = track.getCapabilities();
+            if (!caps.focusMode || !caps.focusMode.includes('single-shot')) {
+                showToast('Ketuk untuk fokus tidak didukung kamera ini. Fokus otomatis tetap digunakan jika tersedia.', 'info');
+                return;
+            }
+            try {
+                await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+                showToast('Kamera diminta memfokuskan ulang.', 'success');
+            } catch (e) { console.info('Tap focus tidak didukung:', e); }
+        });
+
         btnSwitchCamera.addEventListener('click', () => {
             state.cameraFacingMode = state.cameraFacingMode === 'environment' ? 'user' : 'environment';
             startCameraStream();
         });
 
         btnCapturePhoto.addEventListener('click', async () => {
-            if (!cameraVideo.videoWidth) return;
-            const canvas = document.createElement('canvas');
-            canvas.width = cameraVideo.videoWidth;
-            canvas.height = cameraVideo.videoHeight;
-            canvas.getContext('2d').drawImage(cameraVideo, 0, 0);
+            if (!cameraVideo.videoWidth) {
+                showToast('Kamera belum siap. Tunggu sampai gambar muncul.', 'warning');
+                return;
+            }
+            btnCapturePhoto.disabled = true;
+            try {
+                const track = state.cameraStream && state.cameraStream.getVideoTracks()[0];
+                let dataUrl = null;
+                if (track && 'ImageCapture' in window) {
+                    try {
+                        const photoBlob = await new ImageCapture(track).takePhoto();
+                        dataUrl = await readDataUrl(photoBlob);
+                    } catch (captureError) {
+                        console.info('ImageCapture tidak tersedia, memakai frame kamera:', captureError);
+                    }
+                }
+                if (!dataUrl) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = cameraVideo.videoWidth;
+                    canvas.height = cameraVideo.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+                    dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+                }
 
-            stopCameraStream();
-            loadingOverlay.classList.remove('hidden'); loadingOverlay.style.display = 'flex';
-            loadingSubtext.textContent = 'AI mendeteksi 4 sudut kertas & meratakan bayangan...';
-            await ensureAiEnginesReady(2600);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-            const imgEl = await loadImageElement(dataUrl);
-            const detectedQuad = autoDetectDocumentQuad(imgEl, 0);
-            const defaultEnhance = { removeShadow: true, sharpenText: true, enhanceMode: 'auto' };
-            const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'natural', 1200, 0.85, defaultEnhance);
-            const timestamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
-
-            state.items.push({
-                id: 'cam_' + Date.now(),
-                name: `Scan_Kamera_${timestamp}.jpg`,
-                type: 'image',
-                size: Math.round(dataUrl.length * 0.75),
-                totalPages: 1,
-                selectedPages: [1],
-                rotation: 0,
-                orientation: 'auto',
-                originalDataUrl: dataUrl,
-                quad: detectedQuad,
-                filterMode: 'natural',
-                removeShadow: true,
-                sharpenText: true,
-                enhanceMode: 'auto',
-                isScanned: true,
-                thumbnailUrl: previewScan.dataUrl
-            });
-
-            loadingOverlay.classList.add('hidden'); loadingOverlay.style.display = 'none';
-            updateUI();
-            openCropModal(state.items.length - 1);
+                const imgEl = await loadImageElement(dataUrl);
+                const sharpness = measureFrameSharpness(imgEl);
+                stopCameraStream();
+                loadingOverlay.classList.remove('hidden'); loadingOverlay.style.display = 'flex';
+                loadingSubtext.textContent = 'Memeriksa kualitas foto dan menyiapkan hasil scan...';
+                if (sharpness !== null && sharpness < 35) {
+                    showToast('Peringatan: foto terdeteksi kurang tajam. Coba foto ulang dengan cahaya cukup dan HP lebih stabil.', 'warning');
+                } else if (sharpness !== null && sharpness < 85) {
+                    showToast('Foto berhasil diambil. Periksa ketajaman tulisan pada pratinjau sebelum menyimpan.', 'info');
+                }
+                const detectedQuad = autoDetectDocumentQuad(imgEl, 0);
+                const defaultEnhance = { removeShadow: true, sharpenText: true, enhanceMode: 'auto' };
+                const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'natural', 1600, 0.90, defaultEnhance);
+                const timestamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
+                state.items.push({
+                    id: 'cam_' + Date.now(),
+                    name: `Scan_Kamera_${timestamp}.jpg`,
+                    type: 'image',
+                    size: Math.round(dataUrl.length * 0.75),
+                    totalPages: 1,
+                    selectedPages: [1],
+                    rotation: 0,
+                    orientation: 'auto',
+                    originalDataUrl: dataUrl,
+                    quad: detectedQuad,
+                    filterMode: 'natural',
+                    removeShadow: true,
+                    sharpenText: true,
+                    enhanceMode: 'auto',
+                    isScanned: true,
+                    thumbnailUrl: previewScan.dataUrl
+                });
+                loadingOverlay.classList.add('hidden'); loadingOverlay.style.display = 'none';
+                updateUI();
+                openCropModal(state.items.length - 1);
+            } catch (error) {
+                console.error('Gagal mengambil foto:', error);
+                loadingOverlay.classList.add('hidden'); loadingOverlay.style.display = 'none';
+                showToast('Foto gagal diproses: ' + (error.message || error), 'error');
+            } finally {
+                btnCapturePhoto.disabled = false;
+            }
         });
 
         cameraInput.addEventListener('change', (e) => {
@@ -2645,8 +2712,8 @@
 
             loadingOverlay.classList.remove('hidden'); loadingOverlay.style.display = 'flex';
             loadingSubtext.textContent = cs.removeShadow
-                ? 'Menghapus bayangan malam, meluruskan kertas & mempertajam teks...'
-                : 'Meluruskan perspektif kertas & mempertajam teks...';
+                ? 'Membersihkan latar kertas, meratakan cahaya & mempertajam teks...'
+                : 'Meluruskan dokumen & mempertajam teks...';
 
             setTimeout(() => {
                 item.rotation = cs.rotation;
