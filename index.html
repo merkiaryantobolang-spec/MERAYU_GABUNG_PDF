@@ -925,6 +925,26 @@
             };
         }
 
+        // Bingkai awal khusus kartu identitas: rasio ID-1 (85,60 x 53,98 mm).
+        // Ini bukan crop otomatis berbasis deteksi; hanya panduan tengah yang bisa
+        // digeser/diperluas pengguna dengan 8 titik sebelum hasil disimpan.
+        function cardFramingQuad(imgEl, rotation = 0) {
+            const dims = getRotatedDimensions(imgEl, rotation);
+            const sourceRatio = dims.w / dims.h;
+            const cardRatio = 85.60 / 53.98;
+            let cropW = 1, cropH = 1;
+            if (sourceRatio > cardRatio) cropW = cardRatio / sourceRatio;
+            else cropH = sourceRatio / cardRatio;
+            const left = (1 - cropW) / 2;
+            const top = (1 - cropH) / 2;
+            return {
+                tl: { x: left, y: top },
+                tr: { x: left + cropW, y: top },
+                br: { x: left + cropW, y: top + cropH },
+                bl: { x: left, y: top + cropH }
+            };
+        }
+
         function rotateQuad90CW(q) {
             const rotPt = (p) => ({ x: 1 - p.y, y: p.x });
             return {
@@ -1880,9 +1900,10 @@
                             const originalDataUrl = await readDataUrl(file);
                             if (!originalDataUrl) throw new Error('Foto tidak dapat dibaca oleh browser.');
                             const imgEl = await loadImageElement(originalDataUrl);
-                            // Jangan memakai deteksi sudut lokal otomatis: hasilnya dapat salah dan langsung
-                            // memotong isi dokumen. Mulai dari seluruh foto; pengguna dapat mengatur crop manual.
-                            const initialQuad = fullQuad();
+                            // Dokumen biasa mempertahankan seluruh foto. Kartu identitas mendapat
+                            // bingkai awal rasio ID-1 di tengah agar kartu tidak tampak kecil karena latar foto.
+                            // Pengguna tetap bebas menggeser 8 titik dan memperluas crop sebelum menyimpan.
+                            const initialQuad = pendingUploadMode === 'card' ? cardFramingQuad(imgEl, 0) : fullQuad();
                             const previewScan = renderPerspectiveScannedDataUrl(
                                 imgEl, 0, initialQuad, 'natural', 1200, 0.85, defaultEnhance
                             );
@@ -2106,8 +2127,9 @@
                 } else if (sharpness !== null && sharpness < 85) {
                     showToast('Foto berhasil diambil. Periksa ketajaman tulisan pada pratinjau sebelum menyimpan.', 'info');
                 }
-                // Jalur kamera lama juga tidak boleh memaksa hasil deteksi lokal yang belum andal.
-                const initialQuad = fullQuad();
+                // Untuk identitas, mulai dari bingkai rasio kartu ID-1; dokumen biasa tetap utuh.
+                // Bingkai ini hanya titik awal manual, bukan penguncian crop.
+                const initialQuad = pendingUploadMode === 'card' ? cardFramingQuad(imgEl, 0) : fullQuad();
                 const defaultEnhance = { removeShadow: true, sharpenText: true, enhanceMode: 'auto' };
                 const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, initialQuad, 'natural', 1600, 0.90, defaultEnhance);
                 const timestamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
@@ -2554,7 +2576,9 @@
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — Atur crop manual dengan 8 titik; Auto Crop opsional`; 
+            cropFileSubtitle.textContent = item.pageMode === 'card'
+                ? `${item.name} — Bingkai awal ukuran kartu; sesuaikan 8 titik agar tepi kartu pas`
+                : `${item.name} — Atur crop manual dengan 8 titik; Auto Crop opsional`;
             state.cropSession.aiCorrectedDataUrl = null;
             cropModal.classList.remove('hidden');
             if (window.lucide) window.lucide.createIcons();
@@ -3252,8 +3276,9 @@
         }
 
         async function drawCardOnPage(pdfDoc, page, imageDataUrl, x, y, width, height) {
-            // Slot fisik seragam ID-1: 85,60 x 53,98 mm. Seluruh foto diperkecil
-            // secara proporsional (contain), tidak pernah di-crop atau ditarik.
+            // Slot fisik ID-1: 85,60 x 53,98 mm. Foto hasil crop kartu dipasang
+            // proporsional tanpa distorsi. Tidak memotong isi; crop awal ID-1 membantu
+            // menghilangkan latar berlebih sehingga kartu mengisi slot secara wajar.
             const source = await loadImageElement(imageDataUrl);
             const targetRatio = width / height;
             const canvas = document.createElement('canvas');
