@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>GabungPDF Pro — Document Studio v18</title>
+<title>GabungPDF Pro — Document Studio v20</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Inter -->
@@ -94,7 +94,29 @@
     
         #loadingOverlay[style*="display: none"] { pointer-events: none !important; }
         #btnSelectFiles, #btnOpenCamera { position: relative; z-index: 2; pointer-events: auto !important; }
-    </style>
+    
+        /* Editor foto memanfaatkan hampir seluruh layar agar kanvas dan toolbar tidak sempit. */
+        #cropModal { padding: 0 !important; }
+        #cropModal > div { width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; border-radius: 0 !important; }
+        @media (max-width: 640px) { #cropModal > div { height: 100dvh !important; } }
+        
+
+/* v21: penyegaran workspace tanpa mengubah urutan maupun penamaan halaman */
+#dropZone { background-image: linear-gradient(180deg, rgba(239,246,255,.34), rgba(255,255,255,0)); }
+#dropZone:focus-within { outline: 3px solid rgba(59,130,246,.14); outline-offset: 2px; }
+#fileList > div { transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease; }
+#fileList > div:hover { box-shadow: 0 8px 24px rgba(15,23,42,.07); }
+#fileList .item-dragging { opacity: .55; transform: scale(.995); }
+#workspacePanel section { scroll-margin-top: 5rem; }
+#btnPreviewPdf { min-height: 48px; }
+#btnMergeDownload { min-height: 48px; }
+@media(max-width:640px){
+  #fileList > div { padding: 12px; }
+  #fileList > div > div:last-child { gap: 6px; }
+  #fileList button { min-height: 38px; }
+}
+
+</style>
 
 <style>
 /* Document Studio workspace: desktop-editor feel, canvas remains dominant. */
@@ -152,7 +174,7 @@
 <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
 <span>Auto Crop lokal</span>
 </div>
-<div class="flex items-center gap-1.5 bg-violet-50 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-full text-xs font-semibold" id="onlineAiBadge"><i class="w-4 h-4 shrink-0" data-lucide="cloud"></i><span class="hidden sm:inline">Otomatis di perangkat</span><span class="sm:hidden">Auto Crop</span></div>
+<div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold" id="onlineAiBadge" title="Pemrosesan dasar berjalan langsung di perangkat"><i class="w-4 h-4 shrink-0" data-lucide="cpu"></i><span class="hidden sm:inline">Proses lokal aktif</span><span class="sm:hidden">Lokal aktif</span></div>
 </div>
 </div>
 </header>
@@ -170,8 +192,27 @@
 </div>
 <h2 class="text-base sm:text-xl font-bold text-slate-800">Mulai dengan foto, kamera, atau PDF</h2>
 <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2 leading-relaxed">
-                    Unggah dokumen atau ambil foto dengan kamera HP. AI online akan mendeteksi batas kertas, meluruskan halaman, membersihkan bayangan, dan menyempurnakan hasil setelah server AI dihubungkan.
+                    Masukkan foto, hasil kamera, atau PDF. Deteksi tepi dan penyempurnaan dasar berjalan di perangkat; layanan AI cloud belum terhubung. Periksa hasil scan sebelum menyimpan PDF.
                 </p>
+<div class="mt-4 w-full max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4 text-left">
+<label for="uploadKindSelect" class="block text-xs font-bold text-slate-700 mb-1.5">1. Pilih jenis unggahan</label>
+<select id="uploadKindSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+<option value="normal">Dokumen biasa (ijazah, sertifikat, surat, PDF)</option>
+<option value="card">Kartu identitas (KTP, NPWP, SIM)</option>
+</select>
+<div id="cardSideChooser" class="hidden mt-3">
+<label for="cardSideSelect" class="block text-xs font-bold text-slate-700 mb-1.5">2. Sisi kartu yang akan diunggah</label>
+<select id="cardSideSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+<option value="front">Kartu depan</option><option value="back">Kartu belakang</option>
+</select>
+<p class="text-[11px] text-slate-500 mt-1.5">Unggah sisi depan dan belakang secara terpisah. Keduanya akan dicetak berdampingan dengan ukuran yang sama.</p>
+</div>
+<p class="text-[11px] text-slate-500 mt-2" id="uploadKindHelp">Dokumen biasa akan menjadi satu halaman penuh sesuai ukuran kertas.</p>
+<div class="mt-3 flex flex-wrap justify-center gap-2 text-[11px] text-slate-500">
+<span class="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Diproses di perangkat</span>
+<span class="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-1"><i data-lucide="file-check" class="w-3.5 h-3.5 text-brand-600"></i> Periksa sebelum ekspor</span>
+</div>
+</div>
 <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto">
 <button class="flex-1 sm:flex-initial px-4 sm:px-5 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base" id="btnSelectFiles" type="button">
 <i class="w-5 h-5" data-lucide="plus-circle"></i>
@@ -193,7 +234,8 @@
 <h3 class="font-bold text-base sm:text-lg text-slate-900">Urutan Halaman &amp; Dokumen</h3>
 <span class="bg-brand-100 text-brand-700 text-xs font-bold px-2.5 py-0.5 rounded-full" id="badgeCount">0 File</span>
 </div>
-<p class="text-xs sm:text-sm text-slate-500 mt-0.5">Atur halaman, jalankan pemindaian AI, lalu ekspor dokumen berkualitas tinggi.</p>
+<p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola dokumen, edit hasil scan, lalu gabungkan atau pisahkan PDF.</p>
+<p class="text-[11px] text-slate-400 mt-1">Seret kartu dokumen untuk mengubah urutan, atau gunakan tombol panah.</p>
 </div>
 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto w-full sm:w-auto">
 <select id="fileSortSelect" aria-label="Urutkan berkas" class="w-full sm:w-auto px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700"><option value="manual">Urutan manual</option><option value="newest">Terbaru ditambahkan</option><option value="oldest">Terlama ditambahkan</option><option value="file_newest">File terbaru (tanggal berkas)</option><option value="random">Acak</option></select>
@@ -212,16 +254,16 @@
 </div>
 </div>
 <!-- Daftar Antrean File -->
-<div class="space-y-3" id="fileList"></div>
+<div class="space-y-3" id="fileList" aria-live="polite"></div>
 <!-- Pengaturan Output, Kompresi & Penamaan File -->
 <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6">
 <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 <div>
 <h3 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
 <i class="w-5 h-5 text-brand-600" data-lucide="sliders-horizontal"></i>
-<span>Pengaturan Kertas, Kompresi &amp; Nama File</span>
+<span>Pengaturan Hasil PDF</span>
 </h3>
-<p class="text-xs sm:text-sm text-slate-500">Hasil scan otomatis ditata rapi ke ukuran kertas &amp; margin pilihanmu.</p>
+<p class="text-xs sm:text-sm text-slate-500">Atur tata letak dan kualitas sebelum melihat pratinjau atau menyimpan.</p>
 </div>
 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700" id="sizeEstimateBox">
@@ -238,6 +280,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
 <!-- Kolom Kiri -->
 <div class="space-y-4">
+<div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-slate-500"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-600"></i> Kualitas Dokumen</div>
 <div>
 <label class="block text-sm font-semibold text-slate-700 mb-2">Kualitas &amp; Ukuran File (Aman s.d. 50 MB+)</label>
 <div class="grid grid-cols-3 gap-2">
@@ -264,10 +307,7 @@
 </label>
 </div>
 </div>
-<div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3">
-<p class="text-sm font-bold text-indigo-900">Atur jenis halaman pada setiap berkas</p>
-<p class="text-xs text-indigo-800 mt-1">Setelah mengunggah, pilih <b>Kartu</b> untuk KTP/NPWP atau <b>Lembar biasa</b> untuk ijazah, sertifikat, dan surat. Urutan PDF mengikuti urutan daftar berkas dari atas ke bawah.</p>
-</div>
+
 <div class="grid grid-cols-2 gap-3">
 <div>
 <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="paperSizeSelect">Ukuran Kertas</label>
@@ -290,6 +330,7 @@
 </div>
 <!-- Kolom Kanan -->
 <div class="space-y-4">
+<div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-slate-500"><i data-lucide="file-cog" class="w-4 h-4 text-brand-600"></i> Tata Letak &amp; Ekspor</div>
 <div>
 <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="outputFilename">
                                 Nama File PDF Hasil Akhir <span class="text-rose-500">*</span>
@@ -322,7 +363,7 @@
 <!-- Footer Ringkas -->
 <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white px-4">
 <p class="font-semibold text-slate-600 mb-1">GabungPDF Pro <span class="text-brand-600">( by. Merki Aryanto )</span></p>
-<p>Deteksi sudut dan pengolahan dasar berjalan lokal di perangkat. Pemrosesan AI cloud akan tersedia setelah server AI terintegrasi.</p>
+<p>Deteksi tepi dan pengolahan dasar berjalan di perangkat. AI cloud belum terhubung; selalu periksa hasil scan sebelum menyimpan.</p>
 </footer>
 <!-- Modal Kamera Live Layar Penuh -->
 <div class="fixed inset-0 z-50 hidden bg-black text-white flex flex-col" id="cameraModal">
@@ -419,7 +460,7 @@
 </div>
 </div>
 <div id="aiScanStatus" class="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs text-violet-900 leading-relaxed" role="status">
-<strong>Auto Crop otomatis.</strong> Aplikasi mencoba mengenali tepi dokumen di perangkat. Periksa hasil sebelum menerapkan; jika batas kertas tidak jelas, foto penuh tetap dipertahankan.
+<strong>Auto Crop lokal.</strong> Aplikasi memperkirakan batas dokumen langsung di perangkat. Periksa dan sesuaikan titik crop sebelum menerapkan; jika batas tidak jelas, foto penuh tetap dipertahankan.
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
 <!-- Toggle Hapus Bayangan -->
@@ -639,6 +680,18 @@
         const badgeCount = document.getElementById('badgeCount');
         const btnAddMore = document.getElementById('btnAddMore');
         const btnAddMoreCamera = document.getElementById('btnAddMoreCamera');
+        const uploadKindSelect = document.getElementById('uploadKindSelect');
+        const cardSideSelect = document.getElementById('cardSideSelect');
+        const cardSideChooser = document.getElementById('cardSideChooser');
+        const uploadKindHelp = document.getElementById('uploadKindHelp');
+        let pendingUploadMode = 'normal';
+        let pendingCardSide = 'front';
+        uploadKindSelect.addEventListener('change', () => {
+            pendingUploadMode = uploadKindSelect.value === 'card' ? 'card' : 'normal';
+            cardSideChooser.classList.toggle('hidden', pendingUploadMode !== 'card');
+            uploadKindHelp.textContent = pendingUploadMode === 'card' ? 'Setiap foto adalah satu sisi kartu. Pilih depan atau belakang sebelum memilih foto/kamera.' : 'Dokumen biasa akan menjadi satu halaman penuh sesuai ukuran kertas.';
+        });
+        cardSideSelect.addEventListener('change', () => { pendingCardSide = cardSideSelect.value === 'back' ? 'back' : 'front'; });
         const btnResetAll = document.getElementById('btnResetAll');
         const outputFilename = document.getElementById('outputFilename');
         const btnPreviewPdf = document.getElementById('btnPreviewPdf');
@@ -1712,6 +1765,7 @@
                     try {
                         const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
                         if (isPdf) {
+                            if (pendingUploadMode === 'card') showToast('PDF dimasukkan sebagai dokumen biasa. Mode kartu digunakan untuk foto kartu.', 'info');
                             if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
                                 showToast('Mesin pembaca PDF belum tersedia. Periksa koneksi lalu muat ulang halaman.', 'error');
                                 continue;
@@ -1738,7 +1792,7 @@
                             );
                             state.items.push({
                                 id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
-                                name: file.name, type: 'image', size: file.size, receivedAt: Date.now() + idx, lastModified: file.lastModified || Date.now(), pageMode: 'normal',
+                                name: file.name, type: 'image', size: file.size, receivedAt: Date.now() + idx, lastModified: file.lastModified || Date.now(), pageMode: pendingUploadMode, cardSide: pendingUploadMode === 'card' ? pendingCardSide : null,
                                 totalPages: 1, selectedPages: [1], rotation: 0, orientation: 'auto',
                                 originalDataUrl, quad: initialQuad, quadDetection: 'manual', filterMode: 'natural',
                                 removeShadow: true, sharpenText: true, enhanceMode: 'auto',
@@ -2038,7 +2092,7 @@
             const item = state.items[index];
             if (!item || item.type !== 'image') return;
             item.pageMode = mode === 'card' ? 'card' : 'normal';
-            showToast(item.pageMode === 'card' ? 'Berkas akan dicetak sebagai kartu ukuran KTP.' : 'Berkas akan masuk ke lembar biasa.', 'success');
+            showToast(item.pageMode === 'card' ? 'Berkas ditandai sebagai kartu.' : 'Berkas ditandai sebagai dokumen biasa.', 'success');
             renderFileList();
         }
         window.changeItemPageMode = changeItemPageMode;
@@ -2096,12 +2150,6 @@
                         <span>Pilih Hal</span>
                        </button>`;
 
-                const pageModeControl = item.type === 'image' ? `
-                    <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-600">Jenis halaman
-                    <select onchange="changeItemPageMode(${index}, this.value)" class="text-xs font-semibold bg-indigo-50 text-indigo-800 rounded-lg px-2 py-1.5 border border-indigo-200" aria-label="Jenis halaman">
-                      <option value="normal" ${item.pageMode !== 'card' ? 'selected' : ''}>Lembar biasa</option>
-                      <option value="card" ${item.pageMode === 'card' ? 'selected' : ''}>Kartu (ukuran KTP)</option>
-                    </select></label>` : '';
 
                 const orientationControl = item.type === 'image' ? `
                     <select onchange="changeItemOrientation(${index}, this.value)" title="Orientasi Kertas ${selectedPaperLabel}" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg px-2 py-1.5 border border-slate-200 focus:outline-none">
@@ -2127,6 +2175,7 @@
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 ${typeBadge}
                                 ${shadowTag}
+                                ${item.type === 'image' && item.pageMode === 'card' ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700">${item.cardSide === 'back' ? 'Kartu belakang' : 'Kartu depan'}</span>` : ''}
                                 <span class="text-xs text-slate-500">${formatBytes(item.size)}</span>
                                 ${item.rotation !== 0 ? `<span class="text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">${item.rotation}°</span>` : ''}
                             </div>
@@ -3031,22 +3080,20 @@
         }
 
         async function drawCardOnPage(pdfDoc, page, imageDataUrl, x, y, width, height) {
-            // Crop tengah ke rasio ID-1, lalu tempatkan pada slot fisik yang persis
-            // 85,60 x 53,98 mm. Ini menghindari kartu tampak besar-kecil karena rasio foto.
+            // Slot fisik seragam ID-1: 85,60 x 53,98 mm. Seluruh foto diperkecil
+            // secara proporsional (contain), tidak pernah di-crop atau ditarik.
             const source = await loadImageElement(imageDataUrl);
             const targetRatio = width / height;
-            const sourceRatio = source.width / source.height;
-            let sx = 0, sy = 0, sw = source.width, sh = source.height;
             const canvas = document.createElement('canvas');
-            canvas.width = 1200;
-            canvas.height = Math.round(1200 / targetRatio);
+            canvas.width = 1600;
+            canvas.height = Math.round(1600 / targetRatio);
             const ctx = canvas.getContext('2d', { alpha: false });
             ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            // Fit seluruh foto ke bidang kartu agar tepi kartu, tulisan, dan nomor tidak terpotong.
             const fit = Math.min(canvas.width / source.width, canvas.height / source.height);
             const drawW = source.width * fit, drawH = source.height * fit;
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(source, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
-            const jpeg = canvas.toDataURL('image/jpeg', 0.94);
+            const jpeg = canvas.toDataURL('image/jpeg', 0.96);
             const binary = atob(jpeg.split(',')[1]);
             const bytes = new Uint8Array(binary.length);
             for (let k = 0; k < binary.length; k++) bytes[k] = binary.charCodeAt(k);
@@ -3108,7 +3155,7 @@
                             const firstItem = state.items[j];
                             const firstResult = j === i ? processed : await processImageForPdf(firstItem, qualityMode);
                             const secondItem = state.items[j + 1];
-                            const hasPair = secondItem && secondItem.type === 'image' && secondItem.pageMode === 'card';
+                            const hasPair = secondItem && secondItem.type === 'image' && secondItem.pageMode === 'card' && firstItem.cardSide !== secondItem.cardSide;
                             await drawCardOnPage(mergedPdf, page, firstResult.dataUrl, hasPair ? x1 : (pageW-cardW)/2, rowY, cardW, cardH);
                             j++;
                             if (hasPair) {
@@ -3367,8 +3414,19 @@
             openNativePicker(fileInput);
         });
         dropZone.addEventListener('click', (e) => {
-            if (e.target.closest('button, input, label')) return;
+            // Kontrol formulir di dalam area upload harus bekerja normal.
+            // Tanpa pengecualian select, klik panah dropdown ikut memicu
+            // klik dropZone dan langsung membuka pemilih file.
+            if (e.target.closest('button, input, label, select, option, textarea')) return;
             openNativePicker(fileInput);
+        });
+
+        // Cegah event kontrol pilihan merambat ke area upload pada browser
+        // yang meneruskan klik panah dropdown ke elemen induknya.
+        [uploadKindSelect, cardSideSelect].forEach((control) => {
+            if (!control) return;
+            control.addEventListener('click', (e) => e.stopPropagation());
+            control.addEventListener('pointerdown', (e) => e.stopPropagation());
         });
         btnAddMore.addEventListener('click', () => openNativePicker(fileInput));
 
