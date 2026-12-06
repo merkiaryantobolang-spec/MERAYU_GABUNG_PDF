@@ -3,961 +3,887 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scanner & PDF Merger ( by. Merki Aryanto )</title>
+  <title>GabungPDF Pro ( by. Merki Aryanto )</title>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #162032;
+      --muted: #5c6b82;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent-bg: #eff6ff;
+      --border: #dce3ee;
+      --danger: #dc2626;
+      --success: #15803d;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 12px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    .app-wrap {
-      max-width: 780px;
+
+    .container {
+      max-width: 960px;
       margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header.app-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .topbar {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .topbar-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .topbar-title span {
-      color: #0369a1;
-      font-weight: 600;
-    }
-    .topbar-sub {
-      font-size: 0.8rem;
-      color: #475569;
-    }
-    .box {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .box-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin: 0 0 10px 0;
-      display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--accent-bg);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badges {
+      display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .upload-box {
-      border: 1.5px dashed #64748b;
-      border-radius: 10px;
-      padding: 12px;
-      background: #f8fafc;
-      margin-bottom: 10px;
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
     }
-    input[type="file"] {
-      width: 100%;
-      font-size: 0.88rem;
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
     }
+
+    .dropzone {
+      border: 2px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      transition: 0.2s ease;
+    }
+
+    .dropzone.dragover {
+      background: var(--accent-bg);
+      border-color: var(--primary);
+    }
+
+    .dropzone h2 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+
+    .dropzone p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
     .actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
     }
-    @media (min-width: 600px) {
-      .actions {
-        grid-template-columns: repeat(4, 1fr);
-      }
+
+    button, select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 10px;
     }
+
     button {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid #94a3b8;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: 0.15s ease;
     }
-    button:active { transform: scale(0.99); }
+
+    button:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.5;
       cursor: not-allowed;
     }
-    button.btn-blue {
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
-    button.btn-green {
-      background: #16a34a;
-      border-color: #16a34a;
-      color: #ffffff;
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
     }
-    button.btn-red {
-      background: #dc2626;
-      border-color: #dc2626;
-      color: #ffffff;
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
     }
-    .canvas-area {
-      width: 100%;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 8px;
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-head {
       display: flex;
-      justify-content: center;
       align-items: center;
-      min-height: 240px;
-      overflow: hidden;
-      touch-action: none;
-    }
-    canvas#cropCanvas {
-      max-width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 6px;
-    }
-    .sliders {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    @media (min-width: 600px) {
-      .sliders {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    .slider-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .slider-card label {
-      display: flex;
       justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .page-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .page-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fafbfd;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .page-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .page-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .page-controls button {
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      flex: 1;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
       font-size: 0.82rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
+      color: var(--muted);
     }
-    .slider-card input[type="range"] {
+
+    .field select,
+    .field input[type="text"] {
       width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
     }
-    .status {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      font-size: 0.82rem;
-      color: #334155;
+
+    /* Cropper Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
     }
-    .pdf-meta {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    @media (min-width: 600px) {
-      .pdf-meta {
-        grid-template-columns: 160px 1fr;
-      }
-    }
-    select, input[type="text"] {
+
+    .modal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 680px;
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #94a3b8;
-      font-size: 0.88rem;
-      background: #ffffff;
-      color: #0f172a;
+      max-height: 92vh;
+      overflow: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
     }
-    .page-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin: 10px 0;
-    }
-    .page-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f8fafc;
-      font-size: 0.84rem;
-    }
-    .page-btns {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .page-btns button {
-      width: auto;
-      padding: 5px 8px;
-      font-size: 0.78rem;
-    }
-    .preview-box {
-      margin-top: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #f8fafc;
-      padding: 10px;
-      max-height: 420px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: center;
-    }
-    .preview-box canvas {
+
+    .crop-stage {
+      position: relative;
+      display: inline-block;
       max-width: 100%;
-      height: auto;
-      background: #ffffff;
-      border: 1px solid #94a3b8;
+      margin: 10px auto;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .crop-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 55vh;
+      border-radius: 8px;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid #2563eb;
+      background: rgba(37, 99, 235, 0.16);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45);
+      cursor: move;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border: 2px solid #2563eb;
+      border-radius: 50%;
+      right: -7px;
+      bottom: -7px;
+      cursor: nwse-resize;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #e2e8f0;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 24px;
     }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <header class="topbar">
-      <div class="topbar-title">
-        Pemindai Dokumen & Gabung PDF <span>( by. Merki Aryanto )</span>
-      </div>
-      <div class="topbar-sub">
-        Lokal di browser (tanpa API) • Fokus crop & geser sudut • Undo/Redo • Hapus bayangan & putih alami
+  <div class="container">
+    <header class="app-header">
+      <h1 class="brand-title">
+        <span>GabungPDF Pro</span>
+        <span class="brand-tag">( by. Merki Aryanto )</span>
+      </h1>
+      <div class="badges">
+        <span class="badge">100% Lokal di Browser</span>
+        <span class="badge" id="libStatus">Memuat mesin PDF...</span>
       </div>
     </header>
 
-    <section class="box">
-      <div class="box-title">
-        <span>1. Unggah & Atur Crop / Bayangan</span>
-        <span id="stepCounter" style="font-size:0.78rem;color:#475569;">Riwayat: 0</span>
-      </div>
-
-      <div class="upload-box">
-        <input type="file" id="fileInput" accept="image/*,application/pdf" multiple />
-      </div>
-
-      <div class="actions">
-        <button id="undoBtn" disabled>↶ Undo</button>
-        <button id="redoBtn" disabled>↷ Redo</button>
-        <button id="autoCropBtn" class="btn-blue" disabled>Auto Fokus Crop</button>
-        <button id="cleanBtn" class="btn-green" disabled>Crop & Bersihkan</button>
-      </div>
-
-      <div class="actions">
-        <button id="rotLeftBtn" disabled>↺ Kiri 90°</button>
-        <button id="rotRightBtn" disabled>↻ Kanan 90°</button>
-        <button id="resetBtn" disabled>Reset Foto</button>
-        <button id="addPageBtn" class="btn-blue" disabled>+ Masuk ke PDF</button>
-      </div>
-
-      <div class="canvas-area">
-        <canvas id="cropCanvas" width="400" height="260"></canvas>
-      </div>
-
-      <div class="sliders">
-        <div class="slider-card">
-          <label for="shadowRange">
-            <span>Hapus Bayangan & Putih Kertas</span>
-            <span id="shadowLabel">75%</span>
-          </label>
-          <input type="range" id="shadowRange" min="0" max="100" value="75" />
+    <section class="card">
+      <div class="dropzone" id="dropZone">
+        <h2>Pilih Dokumen PDF atau Foto Lembaran</h2>
+        <p>Cocok untuk menyusun berkas lamaran, KTP, KK, CV, atau portofolio tanpa unggah ke server.</p>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btnPickFile">Pilih File / Foto</button>
+          <button type="button" id="btnCamera">Ambil Foto Kamera</button>
         </div>
-        <div class="slider-card">
-          <label for="colorKeepRange">
-            <span>Jaga Warna Asli (Merah/Biru/Dll)</span>
-            <span id="colorKeepLabel">85%</span>
-          </label>
-          <input type="range" id="colorKeepRange" min="0" max="100" value="85" />
-        </div>
+        <input type="file" id="fileInput" class="hidden" accept="application/pdf,image/*" multiple />
+        <input type="file" id="cameraInput" class="hidden" accept="image/*" capture="environment" />
+        <div class="status-msg" id="statusText">Siap menerima file PDF atau gambar.</div>
       </div>
-
-      <div class="status" id="statusMsg">Pilih foto dokumen atau PDF untuk langsung mulai crop.</div>
     </section>
 
-    <section class="box">
-      <div class="box-title">
-        <span>2. Susun Halaman, Pratinjau & Unduh PDF</span>
-        <span id="pageCount" style="font-size:0.78rem;color:#475569;">0 halaman</span>
+    <section class="card hidden" id="queueSection">
+      <div class="section-head">
+        <h3>Daftar Halaman (<span id="pageCount">0</span>)</h3>
+        <div class="actions">
+          <button type="button" id="btnAddMore">+ Tambah File</button>
+          <button type="button" class="btn-danger" id="btnClearAll">Hapus Semua</button>
+        </div>
       </div>
+      <div class="page-list" id="pageList"></div>
+    </section>
 
-      <div class="pdf-meta">
-        <div>
-          <select id="paperSelect">
-            <option value="A4" selected>Kertas A4</option>
-            <option value="Letter">Kertas Letter</option>
-            <option value="F4">Kertas F4</option>
+    <section class="card hidden" id="outputSection">
+      <div class="section-head">
+        <h3>Pengaturan & Hasil PDF</h3>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="paperSize">Ukuran Kertas</label>
+          <select id="paperSize">
+            <option value="A4" selected>A4 (210 × 297 mm)</option>
+            <option value="Letter">Letter (215.9 × 279.4 mm)</option>
+            <option value="F4">F4 / Folio (215 × 330 mm)</option>
           </select>
         </div>
-        <div>
-          <input type="text" id="fileNameInput" value="dokumen-gabungan" placeholder="Nama file PDF..." />
+        <div class="field">
+          <label for="scanMode">Mode Tampilan Lembaran</label>
+          <select id="scanMode">
+            <option value="clean" selected>Natural / Bersih</option>
+            <option value="scan">Kontras Dokumen (Scan)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="outputName">Nama File PDF Keluaran</label>
+          <input type="text" id="outputName" value="Berkas_Lamaran_Merki_Aryanto" />
         </div>
       </div>
 
-      <div class="actions" style="grid-template-columns: 1fr 1fr;">
-        <button id="previewPdfBtn" class="btn-blue" disabled>Pratinjau PDF</button>
-        <button id="downloadPdfBtn" class="btn-green" disabled>Unduh PDF</button>
+      <div class="actions" style="justify-content: flex-start; margin-bottom: 14px;">
+        <button type="button" class="btn-primary" id="btnPreviewPdf">Buat & Pratinjau PDF</button>
+        <button type="button" id="btnDownloadPdf" disabled>Unduh PDF</button>
       </div>
 
-      <div class="page-list" id="pageList">
-        <div style="font-size:0.82rem;color:#64748b;">Belum ada halaman PDF.</div>
-      </div>
-
-      <div class="preview-box" id="previewBox">
-        <span style="font-size:0.82rem;color:#64748b;">Pratinjau PDF akan tampil di sini.</span>
-      </div>
+      <iframe id="pdfPreviewFrame" class="preview-frame hidden" title="Pratinjau PDF"></iframe>
     </section>
+
+    <footer>
+      GabungPDF Pro ( by. Merki Aryanto ) — Seluruh proses berjalan lokal di perangkat Anda.
+    </footer>
+  </div>
+
+  <!-- Modal Crop -->
+  <div class="modal-backdrop hidden" id="cropModal">
+    <div class="modal-card">
+      <div class="section-head">
+        <h3>Atur Area Crop & Rotasi</h3>
+        <button type="button" id="btnCloseCrop">Tutup</button>
+      </div>
+      <div style="text-align: center;">
+        <div class="crop-stage" id="cropStage">
+          <img id="cropImage" alt="Area Crop" />
+          <div class="crop-box" id="cropBox">
+            <div class="crop-handle" id="cropHandle"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top: 12px;">
+        <button type="button" id="btnRotateCrop">Putar 90°</button>
+        <button type="button" id="btnResetCrop">Penuh (100%)</button>
+        <button type="button" class="btn-primary" id="btnApplyCrop">Terapkan</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-    const ui = {
-      fileInput: document.getElementById("fileInput"),
-      cropCanvas: document.getElementById("cropCanvas"),
-      undoBtn: document.getElementById("undoBtn"),
-      redoBtn: document.getElementById("redoBtn"),
-      autoCropBtn: document.getElementById("autoCropBtn"),
-      cleanBtn: document.getElementById("cleanBtn"),
-      rotLeftBtn: document.getElementById("rotLeftBtn"),
-      rotRightBtn: document.getElementById("rotRightBtn"),
-      resetBtn: document.getElementById("resetBtn"),
-      addPageBtn: document.getElementById("addPageBtn"),
-      shadowRange: document.getElementById("shadowRange"),
-      shadowLabel: document.getElementById("shadowLabel"),
-      colorKeepRange: document.getElementById("colorKeepRange"),
-      colorKeepLabel: document.getElementById("colorKeepLabel"),
-      statusMsg: document.getElementById("statusMsg"),
-      stepCounter: document.getElementById("stepCounter"),
-      paperSelect: document.getElementById("paperSelect"),
-      fileNameInput: document.getElementById("fileNameInput"),
-      previewPdfBtn: document.getElementById("previewPdfBtn"),
-      downloadPdfBtn: document.getElementById("downloadPdfBtn"),
-      pageList: document.getElementById("pageList"),
-      pageCount: document.getElementById("pageCount"),
-      previewBox: document.getElementById("previewBox")
-    };
-
-    const app = {
-      orig: document.createElement("canvas"),
-      work: document.createElement("canvas"),
-      loaded: false,
-      crop: { x: 0.08, y: 0.08, w: 0.84, h: 0.84 },
-      dragMode: null,
-      dragStart: null,
-      history: [],
-      histIdx: -1,
-      pages: [],
-      pdfBytes: null
-    };
-
-    function say(msg) {
-      ui.statusMsg.textContent = msg;
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    function syncUI() {
-      const ok = app.loaded;
-      ui.autoCropBtn.disabled = !ok;
-      ui.cleanBtn.disabled = !ok;
-      ui.rotLeftBtn.disabled = !ok;
-      ui.rotRightBtn.disabled = !ok;
-      ui.resetBtn.disabled = !ok;
-      ui.addPageBtn.disabled = !ok;
+    const libStatus = document.getElementById("libStatus");
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const cameraInput = document.getElementById("cameraInput");
+    const btnPickFile = document.getElementById("btnPickFile");
+    const btnCamera = document.getElementById("btnCamera");
+    const btnAddMore = document.getElementById("btnAddMore");
+    const btnClearAll = document.getElementById("btnClearAll");
+    const statusText = document.getElementById("statusText");
 
-      ui.undoBtn.disabled = app.histIdx <= 0;
-      ui.redoBtn.disabled = app.histIdx >= app.history.length - 1;
-      ui.stepCounter.textContent = `Riwayat: ${app.histIdx + 1}/${app.history.length}`;
+    const queueSection = document.getElementById("queueSection");
+    const outputSection = document.getElementById("outputSection");
+    const pageList = document.getElementById("pageList");
+    const pageCount = document.getElementById("pageCount");
 
-      const hasP = app.pages.length > 0;
-      ui.previewPdfBtn.disabled = !hasP;
-      ui.downloadPdfBtn.disabled = !hasP;
-      ui.pageCount.textContent = `${app.pages.length} halaman`;
-    }
+    const paperSizeEl = document.getElementById("paperSize");
+    const scanModeEl = document.getElementById("scanMode");
+    const outputNameEl = document.getElementById("outputName");
+    const btnPreviewPdf = document.getElementById("btnPreviewPdf");
+    const btnDownloadPdf = document.getElementById("btnDownloadPdf");
+    const pdfPreviewFrame = document.getElementById("pdfPreviewFrame");
 
-    function saveHist(note) {
-      if (!app.loaded) return;
-      const item = {
-        note,
-        img: app.work.toDataURL("image/jpeg", 0.9),
-        crop: { ...app.crop }
-      };
-      app.history = app.history.slice(0, app.histIdx + 1);
-      app.history.push(item);
-      app.histIdx = app.history.length - 1;
-      syncUI();
-    }
+    // Crop elements
+    const cropModal = document.getElementById("cropModal");
+    const cropStage = document.getElementById("cropStage");
+    const cropImage = document.getElementById("cropImage");
+    const cropBox = document.getElementById("cropBox");
+    const cropHandle = document.getElementById("cropHandle");
+    const btnCloseCrop = document.getElementById("btnCloseCrop");
+    const btnRotateCrop = document.getElementById("btnRotateCrop");
+    const btnResetCrop = document.getElementById("btnResetCrop");
+    const btnApplyCrop = document.getElementById("btnApplyCrop");
 
-    function loadHist(item) {
-      const img = new Image();
-      img.onload = () => {
-        app.work.width = img.width;
-        app.work.height = img.height;
-        app.work.getContext("2d").drawImage(img, 0, 0);
-        app.crop = { ...item.crop };
-        drawStage();
-        syncUI();
-        say(`Undo/Redo: ${item.note}`);
-      };
-      img.src = item.img;
-    }
+    const pages = []; // { id, name, dataUrl, rotation, crop: { x, y, w, h } }
+    let generatedPdfBytes = null;
+    let lastPreviewUrl = null;
+    let editingPageIndex = null;
+    let cropState = { x: 0.05, y: 0.05, w: 0.9, h: 0.9, rotation: 0 };
 
-    ui.undoBtn.onclick = () => {
-      if (app.histIdx > 0) {
-        app.histIdx--;
-        loadHist(app.history[app.histIdx]);
-      }
-    };
-
-    ui.redoBtn.onclick = () => {
-      if (app.histIdx < app.history.length - 1) {
-        app.histIdx++;
-        loadHist(app.history[app.histIdx]);
-      }
-    };
-
-    ui.shadowRange.oninput = () => {
-      ui.shadowLabel.textContent = `${ui.shadowRange.value}%`;
-    };
-    ui.colorKeepRange.oninput = () => {
-      ui.colorKeepLabel.textContent = `${ui.colorKeepRange.value}%`;
-    };
-
-    function setPhoto(canvas, name) {
-      app.orig.width = canvas.width;
-      app.orig.height = canvas.height;
-      app.orig.getContext("2d").drawImage(canvas, 0, 0);
-
-      app.work.width = canvas.width;
-      app.work.height = canvas.height;
-      app.work.getContext("2d").drawImage(canvas, 0, 0);
-
-      app.loaded = true;
-      app.history = [];
-      app.histIdx = -1;
-      runAutoFocus(false);
-      saveHist(`Buka ${name}`);
-      say(`Foto "${name}" siap di-crop. Geser titik sudut bila perlu.`);
-    }
-
-    function runAutoFocus(notify = true) {
-      if (!app.loaded) return;
-      const w = app.work.width;
-      const h = app.work.height;
-      const sw = 200;
-      const sh = Math.max(100, Math.round((h / w) * sw));
-
-      const t = document.createElement("canvas");
-      t.width = sw;
-      t.height = sh;
-      const tctx = t.getContext("2d");
-      tctx.drawImage(app.work, 0, 0, sw, sh);
-      const d = tctx.getImageData(0, 0, sw, sh).data;
-
-      const rowE = new Float32Array(sh);
-      const colE = new Float32Array(sw);
-
-      for (let y = 1; y < sh - 1; y++) {
-        for (let x = 1; x < sw - 1; x++) {
-          const i = (y * sw + x) * 4;
-          const ix = (y * sw + (x + 1)) * 4;
-          const iy = ((y + 1) * sw + x) * 4;
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const edge =
-            Math.abs(d[ix] - d[i]) + Math.abs(d[ix + 1] - d[i + 1]) + Math.abs(d[ix + 2] - d[i + 2]) +
-            Math.abs(d[iy] - d[i]) + Math.abs(d[iy + 1] - d[i + 1]) + Math.abs(d[iy + 2] - d[i + 2]);
-          const val = (lum > 110 ? (lum - 110) / 145 : 0.1) + edge / 220;
-          rowE[y] += val;
-          colE[x] += val;
-        }
-      }
-
-      const rCut = Math.max(...rowE, 1) * 0.26;
-      const cCut = Math.max(...colE, 1) * 0.26;
-
-      let top = 0, bot = sh - 1, left = 0, right = sw - 1;
-      while (top < sh * 0.35 && rowE[top] < rCut) top++;
-      while (bot > sh * 0.65 && rowE[bot] < rCut) bot--;
-      while (left < sw * 0.35 && colE[left] < cCut) left++;
-      while (right > sw * 0.65 && colE[right] < cCut) right--;
-
-      const pad = 0.02;
-      const x0 = Math.max(0, left / sw - pad);
-      const y0 = Math.max(0, top / sh - pad);
-      const x1 = Math.min(1, (right + 1) / sw + pad);
-      const y1 = Math.min(1, (bot + 1) / sh + pad);
-
-      app.crop = {
-        x: x0,
-        y: y0,
-        w: Math.max(0.15, x1 - x0),
-        h: Math.max(0.15, y1 - y0)
-      };
-      drawStage();
-      if (notify) say("Area fokus crop otomatis diperbarui.");
-    }
-
-    function corners(cw, ch) {
-      const x = app.crop.x * cw;
-      const y = app.crop.y * ch;
-      const w = app.crop.w * cw;
-      const h = app.crop.h * ch;
-      return {
-        tl: { x, y },
-        tr: { x: x + w, y },
-        bl: { x, y: y + h },
-        br: { x: x + w, y: y + h }
-      };
-    }
-
-    function drawStage() {
-      const ctx = ui.cropCanvas.getContext("2d");
-      if (!app.loaded) {
-        ui.cropCanvas.width = 400;
-        ui.cropCanvas.height = 240;
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(0, 0, 400, 240);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "14px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("Unggah foto dokumen untuk mulai crop", 200, 125);
-        return;
-      }
-
-      const maxW = Math.min(720, window.innerWidth - 52);
-      const maxH = Math.round(window.innerHeight * 0.55);
-      const sc = Math.min(maxW / app.work.width, maxH / app.work.height, 1);
-
-      const cw = Math.max(160, Math.round(app.work.width * sc));
-      const ch = Math.max(160, Math.round(app.work.height * sc));
-      ui.cropCanvas.width = cw;
-      ui.cropCanvas.height = ch;
-
-      ctx.drawImage(app.work, 0, 0, cw, ch);
-
-      const x = app.crop.x * cw;
-      const y = app.crop.y * ch;
-      const w = app.crop.w * cw;
-      const h = app.crop.h * ch;
-
-      ctx.fillStyle = "rgba(15, 23, 42, 0.5)";
-      ctx.fillRect(0, 0, cw, y);
-      ctx.fillRect(0, y + h, cw, ch - (y + h));
-      ctx.fillRect(0, y, x, h);
-      ctx.fillRect(x + w, y, cw - (x + w), h);
-
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, w, h);
-
-      Object.values(corners(cw, ch)).forEach((pt) => {
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-    }
-
-    function ptr(e) {
-      const rect = ui.cropCanvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((cx - rect.left) / rect.width) * ui.cropCanvas.width,
-        y: ((cy - rect.top) / rect.height) * ui.cropCanvas.height
-      };
-    }
-
-    function down(e) {
-      if (!app.loaded) return;
-      const p = ptr(e);
-      const pts = corners(ui.cropCanvas.width, ui.cropCanvas.height);
-      for (const [k, pt] of Object.entries(pts)) {
-        if (Math.hypot(p.x - pt.x, p.y - pt.y) <= 22) {
-          app.dragMode = k;
-          return;
-        }
-      }
-      const x = app.crop.x * ui.cropCanvas.width;
-      const y = app.crop.y * ui.cropCanvas.height;
-      const w = app.crop.w * ui.cropCanvas.width;
-      const h = app.crop.h * ui.cropCanvas.height;
-      if (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h) {
-        app.dragMode = "move";
-        app.dragStart = {
-          nx: p.x / ui.cropCanvas.width,
-          ny: p.y / ui.cropCanvas.height,
-          c: { ...app.crop }
-        };
-      }
-    }
-
-    function move(e) {
-      if (!app.dragMode || !app.loaded) return;
-      e.preventDefault();
-      const p = ptr(e);
-      const nx = Math.max(0, Math.min(1, p.x / ui.cropCanvas.width));
-      const ny = Math.max(0, Math.min(1, p.y / ui.cropCanvas.height));
-      const c = app.crop;
-      const min = 0.08;
-
-      if (app.dragMode === "move" && app.dragStart) {
-        c.x = Math.max(0, Math.min(1 - c.w, app.dragStart.c.x + (nx - app.dragStart.nx)));
-        c.y = Math.max(0, Math.min(1 - c.h, app.dragStart.c.y + (ny - app.dragStart.ny)));
-      } else if (app.dragMode === "tl") {
-        const mx = c.x + c.w - min, my = c.y + c.h - min;
-        const x2 = Math.min(nx, mx), y2 = Math.min(ny, my);
-        c.w = c.x + c.w - x2; c.h = c.y + c.h - y2; c.x = x2; c.y = y2;
-      } else if (app.dragMode === "tr") {
-        const my = c.y + c.h - min;
-        const y2 = Math.min(ny, my);
-        c.w = Math.max(min, nx - c.x); c.h = c.y + c.h - y2; c.y = y2;
-      } else if (app.dragMode === "bl") {
-        const mx = c.x + c.w - min;
-        const x2 = Math.min(nx, mx);
-        c.w = c.x + c.w - x2; c.h = Math.max(min, ny - c.y); c.x = x2;
-      } else if (app.dragMode === "br") {
-        c.w = Math.max(min, nx - c.x); c.h = Math.max(min, ny - c.y);
-      }
-      drawStage();
-    }
-
-    function up() {
-      if (app.dragMode) {
-        app.dragMode = null;
-        app.dragStart = null;
-        saveHist("Atur crop");
-      }
-    }
-
-    ui.cropCanvas.addEventListener("mousedown", down);
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
-    ui.cropCanvas.addEventListener("touchstart", down, { passive: false });
-    window.addEventListener("touchmove", move, { passive: false });
-    window.addEventListener("touchend", up);
-
-    function rotateImg(deg) {
-      if (!app.loaded) return;
-      const src = app.work;
-      const dst = document.createElement("canvas");
-      if (Math.abs(deg) === 90) {
-        dst.width = src.height;
-        dst.height = src.width;
+    window.addEventListener("DOMContentLoaded", () => {
+      const hasPdfLib = Boolean(window.PDFLib);
+      const hasPdfJs = Boolean(window.pdfjsLib);
+      if (hasPdfLib && hasPdfJs) {
+        libStatus.textContent = "Mesin PDF Siap";
+      } else if (hasPdfLib) {
+        libStatus.textContent = "Mode Gambar ke PDF Siap";
       } else {
-        dst.width = src.width;
-        dst.height = src.height;
+        libStatus.textContent = "Perlu koneksi CDN untuk PDF";
       }
-      const ctx = dst.getContext("2d");
-      ctx.translate(dst.width / 2, dst.height / 2);
-      ctx.rotate((deg * Math.PI) / 180);
-      ctx.drawImage(src, -src.width / 2, -src.height / 2);
+    });
 
-      app.work.width = dst.width;
-      app.work.height = dst.height;
-      app.work.getContext("2d").drawImage(dst, 0, 0);
-      app.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
-      drawStage();
-      saveHist(`Putar ${deg}°`);
+    function setStatus(msg) {
+      statusText.textContent = msg;
     }
 
-    ui.rotLeftBtn.onclick = () => rotateImg(-90);
-    ui.rotRightBtn.onclick = () => rotateImg(90);
-    ui.resetBtn.onclick = () => {
-      if (!app.loaded) return;
-      app.work.width = app.orig.width;
-      app.work.height = app.orig.height;
-      app.work.getContext("2d").drawImage(app.orig, 0, 0);
-      app.crop = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
-      drawStage();
-      saveHist("Reset foto");
-    };
+    btnPickFile.addEventListener("click", () => fileInput.click());
+    btnAddMore.addEventListener("click", () => fileInput.click());
+    btnCamera.addEventListener("click", () => cameraInput.click());
 
-    ui.autoCropBtn.onclick = () => runAutoFocus(true);
-
-    ui.cleanBtn.onclick = async () => {
-      if (!app.loaded) return;
-      say("Sedang memproses crop, hapus bayangan, dan putih kertas alami...");
-      await new Promise((r) => setTimeout(r, 25));
-
-      const sx = Math.max(0, Math.round(app.crop.x * app.work.width));
-      const sy = Math.max(0, Math.round(app.crop.y * app.work.height));
-      const sw = Math.max(20, Math.round(app.crop.w * app.work.width));
-      const sh = Math.max(20, Math.round(app.crop.h * app.work.height));
-
-      const maxDim = 2000;
-      const sc = Math.min(1, maxDim / Math.max(sw, sh));
-      const w = Math.max(20, Math.round(sw * sc));
-      const h = Math.max(20, Math.round(sh * sc));
-
-      const out = document.createElement("canvas");
-      out.width = w;
-      out.height = h;
-      const ctx = out.getContext("2d");
-      ctx.drawImage(app.work, sx, sy, sw, sh, 0, 0, w, h);
-
-      const id = ctx.getImageData(0, 0, w, h);
-      const px = id.data;
-
-      const gw = Math.max(12, Math.min(64, Math.round(w / 36)));
-      const gh = Math.max(12, Math.min(64, Math.round(h / 36)));
-      const bg = new Float32Array(gw * gh);
-
-      for (let gy = 0; gy < gh; gy++) {
-        for (let gx = 0; gx < gw; gx++) {
-          const x0 = Math.floor((gx / gw) * w), x1 = Math.max(x0 + 1, Math.floor(((gx + 1) / gw) * w));
-          const y0 = Math.floor((gy / gh) * h), y1 = Math.max(y0 + 1, Math.floor(((gy + 1) / gh) * h));
-          const arr = [];
-          const syStep = Math.max(1, Math.floor((y1 - y0) / 5));
-          const sxStep = Math.max(1, Math.floor((x1 - x0) / 5));
-          for (let y = y0; y < y1; y += syStep) {
-            for (let x = x0; x < x1; x += sxStep) {
-              const i = (y * w + x) * 4;
-              arr.push(Math.max(px[i], px[i + 1], px[i + 2]));
-            }
-          }
-          arr.sort((a, b) => a - b);
-          bg[gy * gw + gx] = Math.max(95, arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.8))] || 220);
-        }
+    fileInput.addEventListener("change", async (e) => {
+      if (e.target.files?.length) {
+        await handleFiles(Array.from(e.target.files));
+        fileInput.value = "";
       }
+    });
 
-      const sAmt = Number(ui.shadowRange.value) / 100;
-      const keepAmt = Number(ui.colorKeepRange.value) / 100;
-
-      for (let y = 0; y < h; y++) {
-        const fy = (y / Math.max(1, h - 1)) * (gh - 1);
-        const y0 = Math.floor(fy), y1 = Math.min(gh - 1, y0 + 1), wy = fy - y0;
-        for (let x = 0; x < w; x++) {
-          const fx = (x / Math.max(1, w - 1)) * (gw - 1);
-          const x0 = Math.floor(fx), x1 = Math.min(gw - 1, x0 + 1), wx = fx - x0;
-          const bTop = bg[y0 * gw + x0] * (1 - wx) + bg[y0 * gw + x1] * wx;
-          const bBot = bg[y1 * gw + x0] * (1 - wx) + bg[y1 * gw + x1] * wx;
-          const localBg = bTop * (1 - wy) + bBot * wy;
-
-          const i = (y * w + x) * 4;
-          const r = px[i], g = px[i + 1], b = px[i + 2];
-
-          const gain = Math.min(1.4, Math.max(0.7, 236 / Math.max(85, localBg)));
-          let nr = r * (1 - sAmt) + r * gain * sAmt;
-          let ng = g * (1 - sAmt) + g * gain * sAmt;
-          let nb = b * (1 - sAmt) + b * gain * sAmt;
-
-          // Ukur saturasi warna apapun (merah, biru, hijau, dll) agar tidak menjadi kaku seperti digital
-          const maxC = Math.max(nr, ng, nb);
-          const minC = Math.min(nr, ng, nb);
-          const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-          const colorProtect = Math.min(1, sat * 1.8) * keepAmt;
-
-          // Area terang kertas diarahkan ke putih kertas yang bersih namun tetap alami
-          if (minC > 158) {
-            const lift = ((minC - 158) / 97) * 24 * (1 - colorProtect * 0.7);
-            nr += lift;
-            ng += lift;
-            nb += lift;
-          }
-
-          // Kontras sangat lembut supaya tidak seperti eksport Canva/Word
-          const cFac = 1 + 0.03 * (1 - colorProtect * 0.7);
-          nr = (nr - 128) * cFac + 128;
-          ng = (ng - 128) * cFac + 128;
-          nb = (nb - 128) * cFac + 128;
-
-          px[i] = Math.max(0, Math.min(255, Math.round(nr)));
-          px[i + 1] = Math.max(0, Math.min(255, Math.round(ng)));
-          px[i + 2] = Math.max(0, Math.min(255, Math.round(nb)));
-        }
+    cameraInput.addEventListener("change", async (e) => {
+      if (e.target.files?.length) {
+        await handleFiles(Array.from(e.target.files));
+        cameraInput.value = "";
       }
+    });
 
-      ctx.putImageData(id, 0, 0);
-      app.work.width = w;
-      app.work.height = h;
-      app.work.getContext("2d").drawImage(out, 0, 0);
-      app.crop = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
-      drawStage();
-      saveHist("Crop & bersihkan bayangan");
-      say("Selesai! Bayangan berkurang, putih kertas bersih, warna tetap natural.");
-    };
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+    });
 
-    ui.fileInput.onchange = async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+    ["dragleave", "drop"].forEach((ev) => {
+      dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+      });
+    });
 
-      for (const f of files) {
-        if (f.type.startsWith("image/")) {
-          const url = URL.createObjectURL(f);
-          const img = new Image();
-          await new Promise((res) => {
-            img.onload = () => {
-              const c = document.createElement("canvas");
-              c.width = img.naturalWidth;
-              c.height = img.naturalHeight;
-              c.getContext("2d").drawImage(img, 0, 0);
-              setPhoto(c, f.name);
-              URL.revokeObjectURL(url);
-              res();
-            };
-            img.src = url;
-          });
-        } else if (f.type === "application/pdf") {
-          say(`Memuat ${f.name}...`);
-          const buf = await f.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const vp = page.getViewport({ scale: 1.4 });
-            const c = document.createElement("canvas");
-            c.width = vp.width;
-            c.height = vp.height;
-            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-            app.pages.push({
-              name: `${f.name} (Hal. ${p})`,
-              url: c.toDataURL("image/jpeg", 0.9)
+    dropZone.addEventListener("drop", async (e) => {
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length) {
+        await handleFiles(files);
+      }
+    });
+
+    async function handleFiles(files) {
+      setStatus(`Memproses ${files.length} file...`);
+      for (const file of files) {
+        try {
+          if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+            await renderPdfToPages(file);
+          } else if (file.type.startsWith("image/")) {
+            const dataUrl = await readFileAsDataUrl(file);
+            pages.push({
+              id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+              name: file.name,
+              dataUrl,
+              rotation: 0,
+              crop: { x: 0.04, y: 0.04, w: 0.92, h: 0.92 }
             });
-            if (!app.loaded && p === 1) setPhoto(c, `${f.name} Hal. 1`);
           }
-          drawPages();
-          syncUI();
-          say(`${pdf.numPages} halaman PDF masuk ke daftar.`);
+        } catch (err) {
+          console.error(err);
+          setStatus(`Gagal memproses ${file.name}: ${err.message}`);
         }
       }
-      ui.fileInput.value = "";
-    };
+      renderQueue();
+      setStatus(`Selesai. Total halaman siap: ${pages.length}.`);
+    }
 
-    function drawPages() {
-      if (!app.pages.length) {
-        ui.pageList.innerHTML = `<div style="font-size:0.82rem;color:#64748b;">Belum ada halaman PDF.</div>`;
-        return;
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Gagal membaca file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function renderPdfToPages(file) {
+      if (!window.pdfjsLib) {
+        throw new Error("pdf.js tidak termuat");
       }
-      ui.pageList.innerHTML = "";
-      app.pages.forEach((pg, idx) => {
-        const div = document.createElement("div");
-        div.className = "page-row";
-        div.innerHTML = `
-          <span><strong>${idx + 1}.</strong> ${pg.name}</span>
-          <div class="page-btns">
-            <button data-op="up" data-i="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
-            <button data-op="dn" data-i="${idx}" ${idx === app.pages.length - 1 ? "disabled" : ""}>↓</button>
-            <button data-op="rm" data-i="${idx}" class="btn-red">✕</button>
-          </div>
-        `;
-        ui.pageList.appendChild(div);
-      });
-
-      ui.pageList.querySelectorAll("button").forEach((b) => {
-        b.onclick = () => {
-          const i = Number(b.dataset.i);
-          const op = b.dataset.op;
-          if (op === "up" && i > 0) [app.pages[i - 1], app.pages[i]] = [app.pages[i], app.pages[i - 1]];
-          if (op === "dn" && i < app.pages.length - 1) [app.pages[i + 1], app.pages[i]] = [app.pages[i], app.pages[i + 1]];
-          if (op === "rm") app.pages.splice(i, 1);
-          drawPages();
-          syncUI();
-        };
-      });
-    }
-
-    ui.addPageBtn.onclick = () => {
-      if (!app.loaded) return;
-      app.pages.push({
-        name: `Halaman ${app.pages.length + 1}`,
-        url: app.work.toDataURL("image/jpeg", 0.92)
-      });
-      drawPages();
-      syncUI();
-      say("Halaman aktif ditambahkan ke daftar PDF.");
-    };
-
-    function paperPt(name) {
-      if (name === "Letter") return [612, 792];
-      if (name === "F4") return [609.45, 935.43];
-      return [595.28, 841.89];
-    }
-
-    async function makePdf() {
-      const { PDFDocument } = PDFLib;
-      const doc = await PDFDocument.create();
-      const [pw, ph] = paperPt(ui.paperSelect.value);
-      const pad = 20;
-
-      for (const pg of app.pages) {
-        const res = await fetch(pg.url);
-        const bytes = new Uint8Array(await res.arrayBuffer());
-        const img = await doc.embedJpg(bytes);
-        const page = doc.addPage([pw, ph]);
-        const sc = Math.min((pw - pad * 2) / img.width, (ph - pad * 2) / img.height);
-        const dw = img.width * sc;
-        const dh = img.height * sc;
-        page.drawImage(img, {
-          x: (pw - dw) / 2,
-          y: (ph - dh) / 2,
-          width: dw,
-          height: dh
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        pages.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: `${file.name} (Hal. ${p})`,
+          dataUrl: canvas.toDataURL("image/jpeg", 0.9),
+          rotation: 0,
+          crop: { x: 0, y: 0, w: 1, h: 1 }
         });
       }
-      app.pdfBytes = await doc.save();
-      return app.pdfBytes;
     }
 
-    ui.previewPdfBtn.onclick = async () => {
-      if (!app.pages.length) return;
-      say("Menampilkan pratinjau PDF...");
-      const bytes = await makePdf();
-      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
-      ui.previewBox.innerHTML = "";
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: 0.85 });
-        const c = document.createElement("canvas");
-        c.width = vp.width;
-        c.height = vp.height;
-        await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-        ui.previewBox.appendChild(c);
+    function renderQueue() {
+      pageCount.textContent = String(pages.length);
+      if (pages.length === 0) {
+        queueSection.classList.add("hidden");
+        outputSection.classList.add("hidden");
+        return;
       }
-      say(`Pratinjau PDF siap (${pdf.numPages} halaman).`);
-    };
 
-    ui.downloadPdfBtn.onclick = async () => {
-      if (!app.pages.length) return;
-      const bytes = app.pdfBytes || (await makePdf());
-      const cleanName = (ui.fileNameInput.value || "dokumen-gabungan")
+      queueSection.classList.remove("hidden");
+      outputSection.classList.remove("hidden");
+      pageList.innerHTML = "";
+
+      pages.forEach((pg, idx) => {
+        const item = document.createElement("div");
+        item.className = "page-item";
+        item.innerHTML = `
+          <div class="page-thumb-wrap">
+            <img src="${pg.dataUrl}" alt="${pg.name}" style="transform: rotate(${pg.rotation}deg);" />
+          </div>
+          <div class="page-meta" title="${pg.name}">${idx + 1}. ${pg.name}</div>
+          <div class="page-controls">
+            <button type="button" data-act="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" data-act="down" data-idx="${idx}" ${idx === pages.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" data-act="crop" data-idx="${idx}">Crop</button>
+            <button type="button" class="btn-danger" data-act="del" data-idx="${idx}">✕</button>
+          </div>
+        `;
+        pageList.appendChild(item);
+      });
+    }
+
+    pageList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+
+      if (act === "up" && idx > 0) {
+        [pages[idx - 1], pages[idx]] = [pages[idx], pages[idx - 1]];
+      } else if (act === "down" && idx < pages.length - 1) {
+        [pages[idx + 1], pages[idx]] = [pages[idx], pages[idx + 1]];
+      } else if (act === "del") {
+        pages.splice(idx, 1);
+      } else if (act === "crop") {
+        openCropModal(idx);
+        return;
+      }
+      renderQueue();
+    });
+
+    btnClearAll.addEventListener("click", () => {
+      pages.length = 0;
+      generatedPdfBytes = null;
+      btnDownloadPdf.disabled = true;
+      pdfPreviewFrame.classList.add("hidden");
+      renderQueue();
+      setStatus("Semua halaman telah dihapus.");
+    });
+
+    // Crop logic
+    function openCropModal(idx) {
+      editingPageIndex = idx;
+      const pg = pages[idx];
+      cropState = {
+        x: pg.crop?.x ?? 0.05,
+        y: pg.crop?.y ?? 0.05,
+        w: pg.crop?.w ?? 0.9,
+        h: pg.crop?.h ?? 0.9,
+        rotation: pg.rotation ?? 0
+      };
+      cropImage.src = pg.dataUrl;
+      cropImage.style.transform = `rotate(${cropState.rotation}deg)`;
+      cropModal.classList.remove("hidden");
+      requestAnimationFrame(syncCropBoxToStage);
+    }
+
+    function syncCropBoxToStage() {
+      const rect = cropImage.getBoundingClientRect();
+      const stageRect = cropStage.getBoundingClientRect();
+      const offsetLeft = rect.left - stageRect.left;
+      const offsetTop = rect.top - stageRect.top;
+
+      cropBox.style.left = `${offsetLeft + cropState.x * rect.width}px`;
+      cropBox.style.top = `${offsetTop + cropState.y * rect.height}px`;
+      cropBox.style.width = `${cropState.w * rect.width}px`;
+      cropBox.style.height = `${cropState.h * rect.height}px`;
+    }
+
+    let dragMode = null;
+    let startX = 0, startY = 0, origCrop = null;
+
+    cropBox.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      dragMode = e.target === cropHandle ? "resize" : "move";
+      startX = e.clientX;
+      startY = e.clientY;
+      origCrop = { ...cropState };
+      cropBox.setPointerCapture(e.pointerId);
+    });
+
+    cropBox.addEventListener("pointermove", (e) => {
+      if (!dragMode || !origCrop) return;
+      const imgRect = cropImage.getBoundingClientRect();
+      if (!imgRect.width || !imgRect.height) return;
+
+      const dx = (e.clientX - startX) / imgRect.width;
+      const dy = (e.clientY - startY) / imgRect.height;
+
+      if (dragMode === "move") {
+        cropState.x = Math.max(0, Math.min(1 - origCrop.w, origCrop.x + dx));
+        cropState.y = Math.max(0, Math.min(1 - origCrop.h, origCrop.y + dy));
+      } else if (dragMode === "resize") {
+        cropState.w = Math.max(0.15, Math.min(1 - origCrop.x, origCrop.w + dx));
+        cropState.h = Math.max(0.15, Math.min(1 - origCrop.y, origCrop.h + dy));
+      }
+      syncCropBoxToStage();
+    });
+
+    cropBox.addEventListener("pointerup", () => {
+      dragMode = null;
+      origCrop = null;
+    });
+
+    btnRotateCrop.addEventListener("click", () => {
+      cropState.rotation = (cropState.rotation + 90) % 360;
+      cropImage.style.transform = `rotate(${cropState.rotation}deg)`;
+      requestAnimationFrame(syncCropBoxToStage);
+    });
+
+    btnResetCrop.addEventListener("click", () => {
+      cropState.x = 0;
+      cropState.y = 0;
+      cropState.w = 1;
+      cropState.h = 1;
+      syncCropBoxToStage();
+    });
+
+    btnCloseCrop.addEventListener("click", () => {
+      cropModal.classList.add("hidden");
+      editingPageIndex = null;
+    });
+
+    btnApplyCrop.addEventListener("click", async () => {
+      if (editingPageIndex === null) return;
+      const pg = pages[editingPageIndex];
+      const croppedUrl = await bakeCroppedImage(pg.dataUrl, cropState);
+      pg.dataUrl = croppedUrl;
+      pg.rotation = 0;
+      pg.crop = { x: 0, y: 0, w: 1, h: 1 };
+      cropModal.classList.add("hidden");
+      editingPageIndex = null;
+      renderQueue();
+    });
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Gagal memuat gambar"));
+        img.src = src;
+      });
+    }
+
+    async function bakeCroppedImage(src, state) {
+      const img = await loadImage(src);
+      const sx = Math.max(0, Math.floor(state.x * img.naturalWidth));
+      const sy = Math.max(0, Math.floor(state.y * img.naturalHeight));
+      const sw = Math.max(1, Math.floor(state.w * img.naturalWidth));
+      const sh = Math.max(1, Math.floor(state.h * img.naturalHeight));
+
+      const rot = ((state.rotation % 360) + 360) % 360;
+      const swap = rot === 90 || rot === 270;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = swap ? sh : sw;
+      canvas.height = swap ? sw : sh;
+      const ctx = canvas.getContext("2d");
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(
+        img,
+        sx, sy, sw, sh,
+        -(sw / 2), -(sh / 2), sw, sh
+      );
+      ctx.restore();
+
+      return canvas.toDataURL("image/jpeg", 0.92);
+    }
+
+    function getPaperPoints(sizeKey) {
+      // points (1 pt = 1/72 inch)
+      const mmToPt = (mm) => (mm * 72) / 25.4;
+      if (sizeKey === "Letter") return [612, 792];
+      if (sizeKey === "F4") return [mmToPt(215), mmToPt(330)];
+      return [mmToPt(210), mmToPt(297)]; // A4
+    }
+
+    async function applyScanFilterIfNeeded(dataUrl, mode) {
+      if (mode !== "scan") return dataUrl;
+      const img = await loadImage(dataUrl);
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.filter = "contrast(1.25) brightness(1.05)";
+      ctx.drawImage(img, 0, 0);
+      return canvas.toDataURL("image/jpeg", 0.9);
+    }
+
+    btnPreviewPdf.addEventListener("click", async () => {
+      if (!window.PDFLib) {
+        alert("Pustaka pdf-lib belum termuat. Periksa koneksi internet untuk memuat skrip CDN.");
+        return;
+      }
+      if (pages.length === 0) return;
+
+      btnPreviewPdf.disabled = true;
+      setStatus("Menyusun PDF...");
+
+      try {
+        const { PDFDocument } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const [pageW, pageH] = getPaperPoints(paperSizeEl.value);
+        const margin = 24;
+        const mode = scanModeEl.value;
+
+        for (const pg of pages) {
+          const processedUrl = await applyScanFilterIfNeeded(pg.dataUrl, mode);
+          const jpgBytes = await fetch(processedUrl).then((r) => r.arrayBuffer());
+          const embeddedImg = await pdfDoc.embedJpg(jpgBytes);
+
+          const pdfPage = pdfDoc.addPage([pageW, pageH]);
+          const maxW = pageW - margin * 2;
+          const maxH = pageH - margin * 2;
+          const scale = Math.min(maxW / embeddedImg.width, maxH / embeddedImg.height);
+          const drawW = embeddedImg.width * scale;
+          const drawH = embeddedImg.height * scale;
+
+          pdfPage.drawImage(embeddedImg, {
+            x: (pageW - drawW) / 2,
+            y: (pageH - drawH) / 2,
+            width: drawW,
+            height: drawH
+          });
+        }
+
+        generatedPdfBytes = await pdfDoc.save();
+        const blob = new Blob([generatedPdfBytes], { type: "application/pdf" });
+        if (lastPreviewUrl) URL.revokeObjectURL(lastPreviewUrl);
+        lastPreviewUrl = URL.createObjectURL(blob);
+
+        pdfPreviewFrame.src = lastPreviewUrl;
+        pdfPreviewFrame.classList.remove("hidden");
+        btnDownloadPdf.disabled = false;
+        setStatus("PDF berhasil dibuat dan ditampilkan di pratinjau.");
+      } catch (err) {
+        console.error(err);
+        setStatus(`Gagal membuat PDF: ${err.message}`);
+      } finally {
+        btnPreviewPdf.disabled = false;
+      }
+    });
+
+    btnDownloadPdf.addEventListener("click", () => {
+      if (!generatedPdfBytes) return;
+      const cleanName = (outputNameEl.value || "Dokumen_Gabungan")
         .trim()
-        .replace(/[^a-zA-Z0-9-_]/g, "-")
-        .replace(/-+/g, "-");
-      const outName = `${cleanName || "dokumen-gabungan"}.pdf`;
-      const blob = new Blob([bytes], { type: "application/pdf" });
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\.pdf$/i, "");
+      const blob = new Blob([generatedPdfBytes], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = outName;
+      a.download = `${cleanName || "Dokumen_Gabungan"}.pdf`;
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      say(`Berhasil mengunduh ${outName}`);
-    };
-
-    syncUI();
-    drawStage();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
   </script>
 </body>
 </html>
