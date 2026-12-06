@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>GabungPDF Pro — Document Studio v25</title>
+<title>GabungPDF Pro — Document Studio v26</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Inter -->
@@ -151,6 +151,66 @@
 </style>
 
 <!-- v19: mixed card and document pages per file; expanded full-screen editor workspace -->
+
+<style id="v26-mobile-editor-layout-fix">
+/* v26: Perbaiki layout editor mobile.
+   Jangan memberi tinggi 100vh ke SETIAP div anak modal; hanya modal yang memenuhi layar. */
+#cropModal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+}
+#cropModal > div {
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+}
+#cropModal > div:first-child {
+  flex: 0 0 auto !important;
+  min-height: 58px;
+  padding-top: max(8px, env(safe-area-inset-top)) !important;
+}
+#cropModal #cropStageContainer {
+  display: flex !important;
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 8px !important;
+  overflow: hidden !important;
+  background-color: #e8edf5 !important;
+}
+#cropModal #cropCanvas {
+  display: block !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  flex: 0 1 auto !important;
+}
+#cropModal > div:last-child {
+  flex: 0 1 auto !important;
+  width: 100% !important;
+  max-height: min(40dvh, 360px) !important;
+  overflow-y: auto !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+}
+@media (max-width: 640px) {
+  #cropModal > div:first-child { gap: 6px !important; }
+  #cropModal > div:first-child button { min-height: 42px; }
+  #cropModal > div:last-child { max-height: min(42dvh, 390px) !important; }
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
 <!-- Navbar / Header -->
