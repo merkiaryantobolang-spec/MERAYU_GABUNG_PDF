@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>GabungPDF Pro — AI Document Studio</title>
+<title>GabungPDF Pro — Document Studio v16</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Inter -->
@@ -111,6 +111,17 @@
 #cropModal .hover\:bg-slate-800:hover { background:#e2e8f0; }
 @media(min-width:900px){ #cropModal #cropStageContainer{min-height:320px;} #cropModal > div:last-child{max-height:38vh;} }
 </style>
+<style>
+/* v16: kontrol crop ramah sentuh dan panel editor lebih bersih */
+#cropCanvas { max-width:100%; touch-action:none; }
+#cropStageContainer { min-height:260px; }
+#btnAiAutoScan { min-height:40px; }
+@media(max-width:640px){
+  #cropStageContainer{min-height:250px;padding:8px;}
+  #cropModal .flex.flex-wrap{gap:8px;}
+  #cropModal button{min-height:38px;}
+}
+</style>
 
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
@@ -126,16 +137,16 @@
 <h1 class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-none truncate">GabungPDF <span class="text-brand-600">Pro</span></h1>
 <span class="text-xs sm:text-sm font-semibold text-slate-500 whitespace-nowrap">( by. Merki Aryanto )</span>
 </div>
-<p class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">AI Document Studio · Scan, Edit &amp; PDF</p>
+<p class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">Document Studio · Scan, Edit &amp; PDF</p>
 </div>
 </div>
 <!-- Status koneksi layanan AI online -->
 <div class="flex items-center gap-2 shrink-0">
 <div class="hidden sm:flex items-center gap-1.5 bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-full text-xs font-semibold" id="cvStatusBadge">
 <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-<span>Memuat AI Vision...</span>
+<span>Auto Crop lokal</span>
 </div>
-<div class="flex items-center gap-1.5 bg-violet-50 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-full text-xs font-semibold" id="onlineAiBadge"><i class="w-4 h-4 shrink-0" data-lucide="cloud"></i><span class="hidden sm:inline">AI Online siap dihubungkan</span><span class="sm:hidden">AI Online</span></div>
+<div class="flex items-center gap-1.5 bg-violet-50 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-full text-xs font-semibold" id="onlineAiBadge"><i class="w-4 h-4 shrink-0" data-lucide="cloud"></i><span class="hidden sm:inline">Otomatis di perangkat</span><span class="sm:hidden">Auto Crop</span></div>
 </div>
 </div>
 </header>
@@ -364,7 +375,7 @@
 </button>
 <div class="text-center min-w-0 flex-1">
 <h4 class="font-bold text-xs sm:text-sm truncate">Sesuaikan Batas &amp; Rapikan Dokumen</h4>
-<p class="text-[11px] text-slate-500 truncate" id="cropFileSubtitle">AI akan mencari batas halaman otomatis • koreksi manual tersedia bila diperlukan</p>
+<p class="text-[11px] text-slate-500 truncate" id="cropFileSubtitle">Deteksi tepi otomatis • hasil dapat disesuaikan dengan 8 titik</p>
 </div>
 <button class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md shrink-0" id="btnApplyCrop" type="button">
 <i class="w-4 h-4" data-lucide="check"></i>
@@ -383,7 +394,7 @@
 <button id="btnCropUndo" type="button" disabled title="Undo (Ctrl+Z)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold disabled:opacity-35"><i data-lucide="undo-2" class="w-3.5 h-3.5 inline"></i> Undo</button>
 <button id="btnCropRedo" type="button" disabled title="Redo (Ctrl+Y)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold disabled:opacity-35"><i data-lucide="redo-2" class="w-3.5 h-3.5 inline"></i> Redo</button>
 </div>
-<button class="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm" id="btnAiAutoScan" type="button"><i data-lucide="sparkles" class="w-4 h-4"></i> AI Auto Scan</button>
+<button class="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm" id="btnAiAutoScan" type="button"><i data-lucide="sparkles" class="w-4 h-4"></i> Auto Crop</button>
 <button class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shrink-0" id="btnFullCrop" type="button">
 <i class="w-3.5 h-3.5" data-lucide="maximize-2"></i>
 <span>Semua Area</span>
@@ -418,7 +429,7 @@
 </div>
 </div>
 <div id="aiScanStatus" class="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs text-violet-900 leading-relaxed" role="status">
-<strong>AI Auto Scan Online.</strong> Saat server AI tersedia, sistem akan otomatis mendeteksi tepi halaman, memperbaiki perspektif dan lengkungan, mengurangi bayangan, serta membersihkan tampilan dokumen. Tidak ada deteksi sudut lokal yang dipakai sebagai hasil final.
+<strong>Auto Crop otomatis.</strong> Aplikasi mencoba mengenali tepi dokumen di perangkat. Periksa hasil sebelum menerapkan; jika batas kertas tidak jelas, foto penuh tetap dipertahankan.
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
 <!-- Toggle Hapus Bayangan -->
@@ -2319,61 +2330,42 @@
             else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); cropRedo(); }
         });
 
-        // AI cloud mengembalikan quad normalized {tl,tr,br,bl}; dapat pula mengembalikan correctedImage.
-        // API belum dianggap aktif sebelum endpoint backend benar-benar disediakan dan merespons.
+        // Auto Crop otomatis di perangkat. Tidak mengirim foto ke layanan cloud.
+        // Pipeline memakai deteksi kontur/tepi yang tersedia; jika keyakinan rendah,
+        // foto penuh dipertahankan agar isi dokumen tidak terpotong.
         async function runOnlineAIAutoScan() {
             const cs = state.cropSession;
-            const item = state.items[cs.itemIndex];
-            const endpoint = AI_SCAN_ENDPOINT();
-            if (!endpoint) {
-                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI Cloud belum tersambung.</strong> Antarmuka dan alur otomatis sudah disiapkan, tetapi server/model AI belum dideploy. Karena itu aplikasi tidak akan berpura-pura menjalankan AI atau memakai deteksi lokal yang sebelumnya tidak akurat.';
-                showToast('Server AI online belum dihubungkan. Foto tetap utuh dan tidak dipotong otomatis.', 'warning');
-                return false;
-            }
-            if (!item || !item.originalDataUrl) return false;
             const btn = btnAiAutoScan;
-            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> AI memproses…'; }
-            if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI sedang menganalisis dokumen…</strong> Mendeteksi batas halaman, perspektif, lengkungan, bayangan, dan kualitas tulisan. Proses dapat memerlukan waktu.';
+            if (!cs || !cs.imgEl) return false;
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> Mencari tepi…'; }
+            if (aiScanStatus) aiScanStatus.innerHTML = '<strong>Auto Crop berjalan di perangkat.</strong> Menganalisis tepi dan bentuk halaman. Foto asli tetap disimpan.';
             try {
-                const blob = await (await fetch(item.originalDataUrl)).blob();
-                const form = new FormData();
-                form.append('file', blob, item.name || 'document.jpg');
-                form.append('tasks', JSON.stringify(['document_boundary_detection','perspective_correction','page_dewarping','shadow_removal','document_restoration']));
-                form.append('return', 'quad_and_preview');
-                const response = await fetch(endpoint + '/api/document/scan', { method: 'POST', body: form });
-                if (!response.ok) throw new Error('Server AI merespons HTTP ' + response.status);
-                const result = await response.json();
-                const q = result.quad || result.document_quad || result.corners;
-                const keys = ['tl','tr','br','bl'];
-                if (q && keys.every(k => q[k] && Number.isFinite(Number(q[k].x)) && Number.isFinite(Number(q[k].y)))) {
-                    const normalized = {};
-                    keys.forEach(k => normalized[k] = { x: Math.max(0, Math.min(1, Number(q[k].x))), y: Math.max(0, Math.min(1, Number(q[k].y))) });
-                    if (!isValidDocumentQuad(normalized)) throw new Error('AI mengembalikan batas dokumen yang tidak valid. Foto asli tetap aman.');
-                    cs.quad = normalized;
-                    item.quad = cloneQuad(normalized);
-                    item.quadDetection = 'cloud-ai';
-                } else if (!result.correctedImage && !result.processed_image) {
-                    throw new Error('Format respons server AI belum sesuai kontrak API GabungPDF Pro.');
+                await new Promise(resolve => setTimeout(resolve, 30));
+                const detected = autoDetectDocumentQuad(cs.imgEl, cs.rotation || 0);
+                const defaultFallback = detected && Math.abs(detected.tl.x - 0.05) < 0.015 && Math.abs(detected.tl.y - 0.05) < 0.015 && Math.abs(detected.br.x - 0.95) < 0.015 && Math.abs(detected.br.y - 0.95) < 0.015;
+                if (detected && isValidDocumentQuad(detected) && !defaultFallback) {
+                    cs.quad = cloneQuad(detected);
+                    cs.quadDetection = 'automatic-local';
+                    pushCropHistory();
+                    drawCropCanvas();
+                    if (aiScanStatus) aiScanStatus.innerHTML = '<strong>Batas dokumen ditemukan.</strong> Periksa garis crop sebelum menerapkan. Jika tepi sulit dibedakan, gunakan titik/sisi untuk penyesuaian.';
+                    showToast('Batas dokumen terdeteksi otomatis.', 'success');
+                    return true;
                 }
-                const corrected = result.correctedImage || result.processed_image;
-                if (corrected && typeof corrected === 'string') {
-                    const correctedUrl = corrected.startsWith('data:') ? corrected : 'data:image/jpeg;base64,' + corrected;
-                    cs.aiCorrectedDataUrl = correctedUrl;
-                    cs.imgEl = await loadImageElement(correctedUrl);
-                    cs.quad = fullQuad();
-                }
+                cs.quad = fullQuad();
+                cs.quadDetection = 'manual-fallback';
                 pushCropHistory();
                 drawCropCanvas();
-                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI selesai.</strong> Batas halaman dan koreksi yang dikembalikan server sudah diterapkan. Periksa hasilnya sebelum menyimpan.';
-                showToast('Pemrosesan AI online selesai.', 'success');
-                return true;
+                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>Batas kertas belum terdeteksi dengan yakin.</strong> Foto utuh dipertahankan agar tidak ada isi yang terpotong. Geser titik crop bila diperlukan.';
+                showToast('Tepi kertas belum cukup jelas; foto utuh dipertahankan.', 'warning');
+                return false;
             } catch (err) {
-                console.error('AI online scan gagal:', err);
-                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>AI belum berhasil memproses.</strong> ' + (err.message || 'Periksa koneksi dan konfigurasi server. Foto asli tidak diubah.');
-                showToast('AI online gagal: ' + (err.message || 'koneksi bermasalah'), 'error');
+                console.warn('Auto Crop gagal:', err);
+                if (aiScanStatus) aiScanStatus.innerHTML = '<strong>Auto Crop tidak menemukan batas yang meyakinkan.</strong> Foto asli tetap aman.';
+                showToast('Auto Crop belum berhasil; foto tetap utuh.', 'warning');
                 return false;
             } finally {
-                if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> AI Auto Scan'; if (window.lucide) window.lucide.createIcons(); }
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="scan" class="w-4 h-4"></i> Auto Crop'; if (window.lucide) window.lucide.createIcons(); }
             }
         }
 
@@ -2408,7 +2400,7 @@
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — AI Auto Scan akan mendeteksi batas halaman secara otomatis`;
+            cropFileSubtitle.textContent = `${item.name} — Deteksi otomatis akan mencari batas dokumen`;
             state.cropSession.aiCorrectedDataUrl = null;
             cropModal.classList.remove('hidden');
             requestAnimationFrame(() => { drawCropCanvas(); runOnlineAIAutoScan(); });
@@ -2679,18 +2671,18 @@
                 bl: { x: ox + cs.quad.bl.x * dw, y: oy + cs.quad.bl.y * dh }
             };
 
-            for (const [key, pt] of Object.entries(pts)) {
-                if (Math.hypot(px - pt.x, py - pt.y) <= 26) return key;
-            }
-
             const edgeMidPts = {
                 top:    { x: (pts.tl.x + pts.tr.x) / 2, y: (pts.tl.y + pts.tr.y) / 2 },
                 right:  { x: (pts.tr.x + pts.br.x) / 2, y: (pts.tr.y + pts.br.y) / 2 },
                 bottom: { x: (pts.bl.x + pts.br.x) / 2, y: (pts.bl.y + pts.br.y) / 2 },
                 left:   { x: (pts.tl.x + pts.bl.x) / 2, y: (pts.tl.y + pts.bl.y) / 2 }
             };
+            // Dahulukan titik tengah supaya area sentuhnya tidak tertutup hit-area sudut.
             for (const [key, pt] of Object.entries(edgeMidPts)) {
-                if (Math.hypot(px - pt.x, py - pt.y) <= 22) return key;
+                if (Math.hypot(px - pt.x, py - pt.y) <= 34) return key;
+            }
+            for (const [key, pt] of Object.entries(pts)) {
+                if (Math.hypot(px - pt.x, py - pt.y) <= 32) return key;
             }
 
             if (pointInPolygon(px, py, [pts.tl, pts.tr, pts.br, pts.bl])) {
@@ -2740,26 +2732,18 @@
                     cs.quad[key].x = sq[key].x + clampedDx;
                     cs.quad[key].y = sq[key].y + clampedDy;
                 }
-            } else if (cs.activeHandle === 'top') {
-                cs.quad.tl.x = clamp01(sq.tl.x + dx);
-                cs.quad.tl.y = clamp01(sq.tl.y + dy);
-                cs.quad.tr.x = clamp01(sq.tr.x + dx);
-                cs.quad.tr.y = clamp01(sq.tr.y + dy);
-            } else if (cs.activeHandle === 'bottom') {
-                cs.quad.bl.x = clamp01(sq.bl.x + dx);
-                cs.quad.bl.y = clamp01(sq.bl.y + dy);
-                cs.quad.br.x = clamp01(sq.br.x + dx);
-                cs.quad.br.y = clamp01(sq.br.y + dy);
-            } else if (cs.activeHandle === 'left') {
-                cs.quad.tl.x = clamp01(sq.tl.x + dx);
-                cs.quad.tl.y = clamp01(sq.tl.y + dy);
-                cs.quad.bl.x = clamp01(sq.bl.x + dx);
-                cs.quad.bl.y = clamp01(sq.bl.y + dy);
-            } else if (cs.activeHandle === 'right') {
-                cs.quad.tr.x = clamp01(sq.tr.x + dx);
-                cs.quad.tr.y = clamp01(sq.tr.y + dy);
-                cs.quad.br.x = clamp01(sq.br.x + dx);
-                cs.quad.br.y = clamp01(sq.br.y + dy);
+            } else if (['top','bottom','left','right'].includes(cs.activeHandle)) {
+                // Gerakan sisi dibuat lebih halus: drag handle tengah menggeser sisi
+                // secara proporsional, tidak mengunci atau memaksa sudut lain ikut melompat.
+                const smooth = 0.82;
+                const move = (key) => {
+                    cs.quad[key].x = clamp01(sq[key].x + dx * smooth);
+                    cs.quad[key].y = clamp01(sq[key].y + dy * smooth);
+                };
+                if (cs.activeHandle === 'top') { move('tl'); move('tr'); }
+                if (cs.activeHandle === 'bottom') { move('bl'); move('br'); }
+                if (cs.activeHandle === 'left') { move('tl'); move('bl'); }
+                if (cs.activeHandle === 'right') { move('tr'); move('br'); }
             } else {
                 const key = cs.activeHandle;
                 cs.quad[key].x = clamp01(sq[key].x + dx);
@@ -2779,13 +2763,16 @@
             }
         }
 
-        cropCanvas.addEventListener('mousedown', onCropPointerDown);
-        window.addEventListener('mousemove', onCropPointerMove);
-        window.addEventListener('mouseup', onCropPointerUp);
-
-        cropCanvas.addEventListener('touchstart', onCropPointerDown, { passive: false });
-        window.addEventListener('touchmove', onCropPointerMove, { passive: false });
-        window.addEventListener('touchend', onCropPointerUp);
+        // Pointer Events menyatukan mouse, stylus, dan sentuhan HP. Area sentuh diperbesar
+        // agar 8 handle lebih mudah dipilih; gerakan tidak bergantung pada titik pixel kecil.
+        cropCanvas.style.touchAction = 'none';
+        cropCanvas.addEventListener('pointerdown', (e) => {
+            try { cropCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            onCropPointerDown(e);
+        });
+        cropCanvas.addEventListener('pointermove', onCropPointerMove);
+        cropCanvas.addEventListener('pointerup', onCropPointerUp);
+        cropCanvas.addEventListener('pointercancel', onCropPointerUp);
 
         window.addEventListener('resize', () => {
             if (!cropModal.classList.contains('hidden')) drawCropCanvas();
@@ -3058,13 +3045,31 @@
         }
 
         async function drawCardOnPage(pdfDoc, page, imageDataUrl, x, y, width, height) {
-            const binary = atob(imageDataUrl.split(',')[1]);
+            // Crop tengah ke rasio ID-1, lalu tempatkan pada slot fisik yang persis
+            // 85,60 x 53,98 mm. Ini menghindari kartu tampak besar-kecil karena rasio foto.
+            const source = await loadImageElement(imageDataUrl);
+            const targetRatio = width / height;
+            const sourceRatio = source.width / source.height;
+            let sx = 0, sy = 0, sw = source.width, sh = source.height;
+            if (sourceRatio > targetRatio) {
+                sw = source.height * targetRatio;
+                sx = (source.width - sw) / 2;
+            } else {
+                sh = source.width / targetRatio;
+                sy = (source.height - sh) / 2;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = Math.round(1200 / targetRatio);
+            const ctx = canvas.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+            const jpeg = canvas.toDataURL('image/jpeg', 0.94);
+            const binary = atob(jpeg.split(',')[1]);
             const bytes = new Uint8Array(binary.length);
             for (let k = 0; k < binary.length; k++) bytes[k] = binary.charCodeAt(k);
             const image = await pdfDoc.embedJpg(bytes);
-            const scale = Math.min(width / image.width, height / image.height);
-            const drawW = image.width * scale, drawH = image.height * scale;
-            page.drawImage(image, { x: x + (width - drawW) / 2, y: y + (height - drawH) / 2, width: drawW, height: drawH });
+            page.drawImage(image, { x, y, width, height });
         }
 
         async function buildMergedPdfBytes() {
@@ -3119,7 +3124,8 @@
                         const cardW = 85.60 * mm, cardH = 53.98 * mm, gap = 8 * mm;
                         const totalW = cardW * (hasPair ? 2 : 1) + (hasPair ? gap : 0);
                         const left = (cardPageWidth - totalW) / 2;
-                        const cardY = (cardPageHeight - cardH) / 2;
+                        const topMargin = 34 * mm;
+                        const cardY = cardPageHeight - (topMargin * 72 / 25.4) - cardH;
                         const labelFont = await mergedPdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
                         page.drawText(hasPair ? 'DEPAN' : 'KARTU', { x: left, y: cardY + cardH + 8, size: 8, font: labelFont });
                         await drawCardOnPage(mergedPdf, page, processed.dataUrl, left, cardY, cardW, cardH);
