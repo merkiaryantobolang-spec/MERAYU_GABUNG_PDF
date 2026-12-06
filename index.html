@@ -91,7 +91,7 @@
                         <h1 class="font-bold text-base sm:text-xl tracking-tight text-slate-900 leading-none truncate">MERAYU <span class="text-brand-600">GABUNG PDF</span></h1>
                         <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">( by. Merki Aryanto )</span>
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">HD Smart Crop, Hapus Bayangan Malam, Pertajam Teks &amp; Satukan PDF</p>
+                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">Scanner Kertas Asli, Hapus Bayangan Bersih, Pertajam Teks &amp; Gabung PDF</p>
                 </div>
             </div>
 
@@ -139,7 +139,7 @@
                 </div>
                 <h2 class="text-base sm:text-xl font-bold text-slate-800">Upload Foto Galeri, PDF, atau Jepret Kamera</h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2 leading-relaxed">
-                    Mendukung <span class="font-semibold text-slate-700">PDF, JPG, PNG, WEBP</span> resolusi tinggi. Crop 4 sudut pintar, ratakan bayangan foto malam, pertajam huruf tanpa blur, dan satukan ke PDF.
+                    Mendukung <span class="font-semibold text-slate-700">PDF, JPG, PNG, WEBP</span> resolusi tinggi. Ubah foto kertas jadi bersih seperti hasil mesin scanner/print, hapus bayangan, pertajam huruf &amp; gabung PDF.
                 </p>
                 <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto relative z-10">
                     <button type="button" id="btnSelectFiles" class="flex-1 sm:flex-initial px-4 sm:px-5 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
@@ -164,7 +164,7 @@
                         <h3 class="font-bold text-base sm:text-lg text-slate-900">Urutan Halaman &amp; Dokumen</h3>
                         <span id="badgeCount" class="bg-brand-100 text-brand-700 text-xs font-bold px-2.5 py-0.5 rounded-full">0 File</span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ketuk <strong>Crop / Scan</strong> untuk atur batas dokumen, hapus bayangan, dan perjelas teks.</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ketuk <strong>Crop / Scan</strong> untuk atur batas kertas, mode scanner asli, hapus bayangan &amp; pertajam teks.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto w-full sm:w-auto">
@@ -305,7 +305,7 @@
     <!-- Footer Ringkas -->
     <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white px-4">
         <p class="font-semibold text-slate-600 mb-1">MERAYU GABUNG PDF <span class="text-brand-600">( by. Merki Aryanto )</span></p>
-        <p>1 File Lengkap • Bisa Diinstal di HP • HD Smart Crop, Hapus Bayangan Malam, Pertajam Teks &amp; Gabung PDF.</p>
+        <p>1 File Lengkap • Bisa Diinstal di HP • Scanner Kertas Asli, Hapus Bayangan Bersih, Pertajam Teks &amp; Gabung PDF.</p>
     </footer>
 
     <!-- Modal Kamera Live Layar Penuh -->
@@ -349,8 +349,8 @@
             </button>
 
             <div class="text-center min-w-0 flex-1">
-                <h4 class="font-bold text-xs sm:text-sm truncate">Smart Crop &amp; Rapikan Dokumen</h4>
-                <p id="cropFileSubtitle" class="text-[11px] text-slate-400 truncate">Geser 4 sudut/sisi • Hapus bayangan malam</p>
+                <h4 class="font-bold text-xs sm:text-sm truncate">Smart Crop &amp; Scanner Kertas Asli</h4>
+                <p id="cropFileSubtitle" class="text-[11px] text-slate-400 truncate">Geser 4 sudut/sisi • Hapus bayangan bersih • Teks tajam</p>
             </div>
 
             <button type="button" id="btnApplyCrop" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md shrink-0 cursor-pointer">
@@ -363,7 +363,7 @@
             <canvas id="cropCanvas" class="touch-none cursor-crosshair block"></canvas>
         </div>
 
-        <div class="px-3 sm:px-6 py-2.5 sm:py-3 bg-slate-900 border-t border-slate-800 flex flex-col gap-2.5 shrink-0 max-h-[52vh] overflow-y-auto relative z-20">
+        <div class="px-3 sm:px-6 py-2.5 sm:py-3 bg-slate-900 border-t border-slate-800 flex flex-col gap-2.5 shrink-0 max-h-[54vh] overflow-y-auto relative z-20">
             <div class="flex items-center justify-between gap-1.5 overflow-x-auto pb-0.5">
                 <button type="button" id="btnAutoDetectCrop" class="px-3 py-2 rounded-xl bg-brand-600/30 hover:bg-brand-600/45 text-brand-200 border border-brand-500/50 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer">
                     <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
@@ -380,10 +380,11 @@
                     <span>Putar 90°</span>
                 </button>
 
-                <select id="scanFilterSelect" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none shrink-0 cursor-pointer">
+                <select id="scanFilterSelect" class="px-2.5 py-2 rounded-xl bg-sky-950/80 border border-sky-600/60 text-xs font-bold text-sky-200 focus:outline-none shrink-0 cursor-pointer">
+                    <option value="real_scanner" selected>Scanner Kertas Asli (Print)</option>
                     <option value="natural">Warna Asli Tajam</option>
-                    <option value="scan_doc">Scan Kontras</option>
-                    <option value="bw_doc">Hitam-Putih</option>
+                    <option value="scan_doc">Scan Kontras Kuat</option>
+                    <option value="bw_doc">Hitam-Putih Dokumen</option>
                 </select>
             </div>
 
@@ -391,14 +392,14 @@
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>Penyempurnaan Foto Malam &amp; Ketajaman Teks</span>
+                        <span>Pembersih Bayangan Rata &amp; Ketajaman Huruf</span>
                     </span>
                     <div class="flex items-center gap-1.5">
                         <label for="enhanceModeSelect" class="text-[11px] text-slate-400 hidden sm:inline">Level:</label>
                         <select id="enhanceModeSelect" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs font-semibold rounded-lg px-2 py-1 focus:border-sky-400 focus:outline-none cursor-pointer">
                             <option value="standard">Halus (Anti-Blur)</option>
                             <option value="auto" selected>Otomatis Tajam</option>
-                            <option value="max">Ekstra Terang</option>
+                            <option value="max">Ekstra Bersih</option>
                         </select>
                     </div>
                 </div>
@@ -407,7 +408,7 @@
                     <label for="toggleRemoveShadow" class="flex items-center justify-between gap-2.5 bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
                         <div class="min-w-0">
                             <span class="block text-xs font-bold text-slate-100 truncate">Hapus Bayangan</span>
-                            <span class="block text-[10px] text-slate-400 truncate">Ratakan bayangan HP &amp; lampu malam</span>
+                            <span class="block text-[10px] text-slate-400 truncate">Ratakan bayangan menyeluruh pada kertas</span>
                         </div>
                         <span class="relative inline-flex items-center shrink-0">
                             <input type="checkbox" id="toggleRemoveShadow" checked class="sr-only peer">
@@ -418,7 +419,7 @@
                     <label for="toggleSharpenText" class="flex items-center justify-between gap-2.5 bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
                         <div class="min-w-0">
                             <span class="block text-xs font-bold text-slate-100 truncate">Pertajam &amp; Perjelas Teks</span>
-                            <span class="block text-[10px] text-slate-400 truncate">Angkat ketajaman huruf tanpa blur</span>
+                            <span class="block text-[10px] text-slate-400 truncate">Pertegas garis huruf tanpa mengaburkan</span>
                         </div>
                         <span class="relative inline-flex items-center shrink-0">
                             <input type="checkbox" id="toggleSharpenText" checked class="sr-only peer">
@@ -528,7 +529,7 @@
         <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center shadow-xl space-y-3">
             <div class="w-12 h-12 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
             <h4 class="font-bold text-slate-900 text-base">Memproses Dokumen HD...</h4>
-            <p id="loadingSubtext" class="text-xs text-slate-500">Mendeteksi lembar kertas &amp; menjaga ketajaman foto</p>
+            <p id="loadingSubtext" class="text-xs text-slate-500">Meratakan kertas scanner &amp; mempertajam huruf</p>
         </div>
     </div>
 
@@ -607,7 +608,7 @@
                 const manifest = {
                     name: 'MERAYU GABUNG PDF',
                     short_name: 'MERAYU GABUNG PDF',
-                    description: 'HD Smart Crop, Hapus Bayangan Malam, Pertajam Teks & Gabung PDF oleh Merki Aryanto',
+                    description: 'Scanner Kertas Asli, Hapus Bayangan Bersih, Pertajam Teks & Gabung PDF oleh Merki Aryanto',
                     start_url: './',
                     display: 'standalone',
                     background_color: '#f8fafc',
@@ -628,7 +629,7 @@
 
                 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
                     const swCode = `
-                        const CACHE_NAME = 'merayu-gabung-pdf-v2';
+                        const CACHE_NAME = 'merayu-gabung-pdf-v3';
                         self.addEventListener('install', (e) => self.skipWaiting());
                         self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
                         self.addEventListener('fetch', (e) => {
@@ -694,7 +695,7 @@
                 itemIndex: null,
                 imgEl: null,
                 rotation: 0,
-                filterMode: 'natural',
+                filterMode: 'real_scanner',
                 removeShadow: true,
                 sharpenText: true,
                 enhanceMode: 'auto',
@@ -1298,12 +1299,12 @@
             return [...b, 1];
         }
 
-        // ================= HAPUS BAYANGAN MALAM & PERTAJAM TEKS (ANTI-BLUR) =================
+        // ================= HAPUS BAYANGAN RATA, SCANNER KERTAS ASLI & PERTAJAM TEKS =================
         function applyShadowRemovalAndSharpen(canvas, options = {}) {
             const removeShadow = options.removeShadow !== false;
             const sharpenText = options.sharpenText !== false;
             const enhanceMode = options.enhanceMode || 'auto';
-            const filterMode = options.filterMode || 'natural';
+            const filterMode = options.filterMode || 'real_scanner';
 
             const w = canvas.width;
             const h = canvas.height;
@@ -1311,152 +1312,117 @@
 
             const ctx = canvas.getContext('2d');
 
-            if (removeShadow) {
-                // Kekuatan terkontrol agar bayangan hilang tanpa merusak gradasi tinta/huruf
-                const strength = enhanceMode === 'max' ? 0.92 : (enhanceMode === 'standard' ? 0.55 : 0.78);
-                const bgRadius = Math.max(22, Math.min(64, Math.round(Math.min(w, h) * (enhanceMode === 'max' ? 0.075 : 0.055))));
+            // 1. Pembersihan bayangan menyeluruh berbasis peta pencahayaan luas (agar bayangan lebar hilang merata)
+            if (removeShadow || filterMode === 'real_scanner' || filterMode === 'scan_doc' || filterMode === 'bw_doc') {
+                const strength = filterMode === 'real_scanner'
+                    ? (enhanceMode === 'max' ? 1.0 : (enhanceMode === 'standard' ? 0.85 : 0.95))
+                    : (enhanceMode === 'max' ? 0.96 : (enhanceMode === 'standard' ? 0.72 : 0.88));
 
-                let doneWithCv = false;
-                if (window.cvReady && window.cv) {
-                    let src = null, rgb = null, lab = null, planes = null, lMat = null, bgMat = null, normL = null, dstLab = null, dstRgb = null, kDil = null;
-                    try {
-                        src = cv.imread(canvas);
-                        rgb = new cv.Mat();
-                        cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB, 0);
+                // Estimasi pencahayaan pada skala turun lalu di-upscale halus agar cepat & menjangkau area bayangan luas
+                const mapW = Math.max(64, Math.min(220, Math.round(w / 8)));
+                const mapH = Math.max(64, Math.min(220, Math.round(h / 8)));
 
-                        lab = new cv.Mat();
-                        cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab, 0);
+                const smallMap = document.createElement('canvas');
+                smallMap.width = mapW;
+                smallMap.height = mapH;
+                const smCtx = smallMap.getContext('2d');
+                smCtx.imageSmoothingEnabled = true;
+                smCtx.imageSmoothingQuality = 'high';
+                // Dilate/terangkan sedikit agar huruf gelap tidak menurunkan estimasi latar belakang kertas
+                smCtx.filter = 'brightness(1.18) blur(5px)';
+                smCtx.drawImage(canvas, 0, 0, mapW, mapH);
 
-                        planes = new cv.MatVector();
-                        cv.split(lab, planes);
-                        lMat = planes.get(0);
+                const bgFull = document.createElement('canvas');
+                bgFull.width = w;
+                bgFull.height = h;
+                const bgCtx = bgFull.getContext('2d');
+                bgCtx.imageSmoothingEnabled = true;
+                bgCtx.imageSmoothingQuality = 'high';
+                bgCtx.filter = `blur(${Math.max(18, Math.round(Math.min(w, h) * 0.03))}px)`;
+                bgCtx.drawImage(smallMap, 0, 0, w, h);
 
-                        kDil = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(15, 15));
-                        bgMat = new cv.Mat();
-                        cv.dilate(lMat, bgMat, kDil);
+                const mainImg = ctx.getImageData(0, 0, w, h);
+                const d = mainImg.data;
+                const bgData = bgCtx.getImageData(0, 0, w, h).data;
 
-                        const kSize = (bgRadius % 2 === 0) ? bgRadius + 1 : bgRadius;
-                        cv.GaussianBlur(bgMat, bgMat, new cv.Size(kSize, kSize), 0, 0, cv.BORDER_REPLICATE);
+                // Target kecerahan latar kertas seperti kertas scanner/print asli
+                const targetPaper = filterMode === 'real_scanner' ? 248 : (enhanceMode === 'max' ? 246 : 240);
 
-                        const lData = lMat.data;
-                        const bgData = bgMat.data;
-                        normL = new cv.Mat(h, w, cv.CV_8UC1);
-                        const outL = normL.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const r = d[i], g = d[i + 1], b = d[i + 2];
+                    const br = Math.max(65, bgData[i]);
+                    const bg = Math.max(65, bgData[i + 1]);
+                    const bb = Math.max(65, bgData[i + 2]);
 
-                        const targetL = enhanceMode === 'max' ? 238 : 230;
-                        for (let i = 0; i < lData.length; i++) {
-                            const bgVal = Math.max(48, bgData[i]);
-                            const ratio = lData[i] / bgVal;
-                            const lifted = Math.min(255, Math.max(0, Math.pow(ratio, 0.95) * targetL));
-                            outL[i] = Math.round(lData[i] * (1 - strength) + lifted * strength);
-                        }
+                    if (removeShadow || filterMode === 'real_scanner') {
+                        const nr = Math.min(255, (r / br) * targetPaper);
+                        const ng = Math.min(255, (g / bg) * targetPaper);
+                        const nb = Math.min(255, (b / bb) * targetPaper);
 
-                        planes.set(0, normL);
-                        dstLab = new cv.Mat();
-                        cv.merge(planes, dstLab);
-
-                        dstRgb = new cv.Mat();
-                        cv.cvtColor(dstLab, dstRgb, cv.COLOR_Lab2RGB, 0);
-                        cv.imshow(canvas, dstRgb);
-                        doneWithCv = true;
-                    } catch (e) {
-                        console.warn('CV shadow cleanup fallback:', e);
-                    } finally {
-                        if (src) src.delete();
-                        if (rgb) rgb.delete();
-                        if (lab) lab.delete();
-                        if (lMat) lMat.delete();
-                        if (bgMat) bgMat.delete();
-                        if (normL) normL.delete();
-                        if (dstLab) dstLab.delete();
-                        if (dstRgb) dstRgb.delete();
-                        if (kDil) kDil.delete();
-                        if (planes) planes.delete();
+                        d[i]     = Math.round(r * (1 - strength) + nr * strength);
+                        d[i + 1] = Math.round(g * (1 - strength) + ng * strength);
+                        d[i + 2] = Math.round(b * (1 - strength) + nb * strength);
                     }
                 }
-
-                if (!doneWithCv) {
-                    const bgCanvas = document.createElement('canvas');
-                    bgCanvas.width = w;
-                    bgCanvas.height = h;
-                    const bctx = bgCanvas.getContext('2d');
-                    bctx.filter = `blur(${Math.max(16, Math.round(bgRadius * 0.8))}px) brightness(1.1)`;
-                    bctx.drawImage(canvas, 0, 0);
-
-                    const origData = ctx.getImageData(0, 0, w, h);
-                    const bgData = bctx.getImageData(0, 0, w, h).data;
-                    const d = origData.data;
-                    const targetVal = enhanceMode === 'max' ? 236 : 228;
-
-                    for (let i = 0; i < d.length; i += 4) {
-                        for (let c = 0; c < 3; c++) {
-                            const bVal = Math.max(52, bgData[i + c]);
-                            const ratio = d[i + c] / bVal;
-                            const cleanVal = Math.min(255, Math.max(0, Math.pow(ratio, 0.95) * targetVal));
-                            d[i + c] = Math.round(d[i + c] * (1 - strength) + cleanVal * strength);
-                        }
-                    }
-                    ctx.putImageData(origData, 0, 0);
-                }
+                ctx.putImageData(mainImg, 0, 0);
             }
 
-            // Unsharp mask halus & presisi agar huruf renyah tanpa halo/blur
-            if (sharpenText) {
-                const amount = enhanceMode === 'max' ? 0.62 : (enhanceMode === 'standard' ? 0.35 : 0.48);
+            // 2. Penajaman detail huruf & garis halus (High-Pass Detail Boost tanpa membuat tepi kotak/blur)
+            if (sharpenText || filterMode === 'real_scanner') {
+                const sharpGain = filterMode === 'real_scanner'
+                    ? (enhanceMode === 'max' ? 1.15 : (enhanceMode === 'standard' ? 0.72 : 0.95))
+                    : (enhanceMode === 'max' ? 1.05 : (enhanceMode === 'standard' ? 0.65 : 0.88));
 
-                let doneWithSharpCv = false;
-                if (window.cvReady && window.cv) {
-                    let src = null, blurred = null, sharpened = null;
-                    try {
-                        src = cv.imread(canvas);
-                        blurred = new cv.Mat();
-                        cv.GaussianBlur(src, blurred, new cv.Size(0, 0), 1.0);
-                        sharpened = new cv.Mat();
-                        cv.addWeighted(src, 1 + amount, blurred, -amount, 0, sharpened);
-                        cv.imshow(canvas, sharpened);
-                        doneWithSharpCv = true;
-                    } catch (e) {
-                        console.warn('CV sharpen fallback:', e);
-                    } finally {
-                        if (src) src.delete();
-                        if (blurred) blurred.delete();
-                        if (sharpened) sharpened.delete();
-                    }
-                }
+                // Low-pass ringan (~1.2px) untuk mengisolasi detail huruf/garis tipis
+                const lowCanvas = document.createElement('canvas');
+                lowCanvas.width = w;
+                lowCanvas.height = h;
+                const lCtx = lowCanvas.getContext('2d');
+                lCtx.filter = 'blur(1.15px)';
+                lCtx.drawImage(canvas, 0, 0);
 
-                if (!doneWithSharpCv) {
-                    const blurCanvas = document.createElement('canvas');
-                    blurCanvas.width = w;
-                    blurCanvas.height = h;
-                    const blCtx = blurCanvas.getContext('2d');
-                    blCtx.filter = 'blur(0.9px)';
-                    blCtx.drawImage(canvas, 0, 0);
+                const curImg = ctx.getImageData(0, 0, w, h);
+                const cd = curImg.data;
+                const ld = lCtx.getImageData(0, 0, w, h).data;
 
-                    const mainImg = ctx.getImageData(0, 0, w, h);
-                    const blurData = blCtx.getImageData(0, 0, w, h).data;
-                    const d = mainImg.data;
-                    for (let i = 0; i < d.length; i += 4) {
-                        for (let c = 0; c < 3; c++) {
-                            const detail = d[i + c] - blurData[i + c];
-                            d[i + c] = Math.min(255, Math.max(0, Math.round(d[i + c] + detail * amount * 1.35)));
+                for (let i = 0; i < cd.length; i += 4) {
+                    for (let c = 0; c < 3; c++) {
+                        const detail = cd[i + c] - ld[i + c];
+                        // Redam noise kecil pada kertas putih polos (|detail| < 3) agar latar tetap mulus
+                        const cleanDetail = Math.abs(detail) < 3 ? 0 : detail;
+                        let val = cd[i + c] + cleanDetail * sharpGain;
+
+                        // Dorong area kertas terang mendekati putih bersih seperti hasil scan/print
+                        if (filterMode === 'real_scanner') {
+                            if (val > 218) {
+                                const t = (val - 218) / (255 - 218);
+                                val = 218 + Math.pow(t, 0.72) * (255 - 218);
+                            }
+                            // Sedikit pertegas tinta/teks gelap agar terbaca jelas seperti cetakan asli
+                            if (val < 185) {
+                                val = Math.max(0, (val - 185) * 1.12 + 185);
+                            }
                         }
+
+                        cd[i + c] = Math.min(255, Math.max(0, Math.round(val)));
                     }
-                    ctx.putImageData(mainImg, 0, 0);
                 }
+                ctx.putImageData(curImg, 0, 0);
             }
 
+            // 3. Mode warna akhir
             if (filterMode === 'scan_doc' || filterMode === 'bw_doc') {
                 const imgData = ctx.getImageData(0, 0, w, h);
                 const d = imgData.data;
                 for (let i = 0; i < d.length; i += 4) {
                     if (filterMode === 'bw_doc') {
                         const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                        const enhanced = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 146));
-                        d[i] = d[i + 1] = d[i + 2] = enhanced;
+                        const cleanBw = Math.min(255, Math.max(0, (gray - 165) * 1.85 + 205));
+                        d[i] = d[i + 1] = d[i + 2] = cleanBw;
                     } else {
-                        d[i]     = Math.min(255, Math.max(0, (d[i] - 128) * 1.15 + 135));
-                        d[i + 1] = Math.min(255, Math.max(0, (d[i + 1] - 128) * 1.15 + 135));
-                        d[i + 2] = Math.min(255, Math.max(0, (d[i + 2] - 128) * 1.15 + 135));
+                        d[i]     = Math.min(255, Math.max(0, (d[i] - 150) * 1.25 + 168));
+                        d[i + 1] = Math.min(255, Math.max(0, (d[i + 1] - 150) * 1.25 + 168));
+                        d[i + 2] = Math.min(255, Math.max(0, (d[i + 2] - 150) * 1.25 + 168));
                     }
                 }
                 ctx.putImageData(imgData, 0, 0);
@@ -1471,7 +1437,6 @@
             const enhanceMode = enhanceOpts.enhanceMode || 'auto';
             const effectiveMaxDim = enhanceMode === 'standard' ? Math.min(maxDim, 2600) : maxDim;
 
-            // Pertahankan resolusi tinggi sumber agar detail foto tidak buram
             const srcScale = Math.min(4000 / rotW, 4000 / rotH, 1);
             const sw = Math.round(rotW * srcScale);
             const sh = Math.round(rotH * srcScale);
@@ -1647,7 +1612,7 @@
             try {
                 for (let idx = 0; idx < validFiles.length; idx++) {
                     const file = validFiles[idx];
-                    loadingSubtext.textContent = `Memproses HD (${idx + 1}/${validFiles.length}): ${file.name}`;
+                    loadingSubtext.textContent = `Memproses Scanner HD (${idx + 1}/${validFiles.length}): ${file.name}`;
                     await new Promise(r => setTimeout(r, 10));
                     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 
@@ -1671,7 +1636,7 @@
                         const originalDataUrl = await readDataUrl(file);
                         const imgEl = await loadImageElement(originalDataUrl);
                         const detectedQuad = autoDetectDocumentQuad(imgEl, 0);
-                        const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'natural', 2200, 0.92, defaultEnhance);
+                        const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'real_scanner', 2200, 0.93, defaultEnhance);
 
                         state.items.push({
                             id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
@@ -1684,7 +1649,7 @@
                             orientation: 'auto',
                             originalDataUrl: originalDataUrl,
                             quad: detectedQuad,
-                            filterMode: 'natural',
+                            filterMode: 'real_scanner',
                             removeShadow: true,
                             sharpenText: true,
                             enhanceMode: 'auto',
@@ -1778,14 +1743,14 @@
 
             stopCameraStream();
             loadingOverlay.classList.remove('hidden');
-            loadingSubtext.textContent = 'Mendeteksi 4 sudut kertas & menjaga ketajaman HD...';
+            loadingSubtext.textContent = 'Mendeteksi sudut kertas & mengubah ke mode Scanner Asli...';
 
             try {
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
                 const imgEl = await loadImageElement(dataUrl);
                 const detectedQuad = autoDetectDocumentQuad(imgEl, 0);
                 const defaultEnhance = { removeShadow: true, sharpenText: true, enhanceMode: 'auto' };
-                const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'natural', 2200, 0.92, defaultEnhance);
+                const previewScan = renderPerspectiveScannedDataUrl(imgEl, 0, detectedQuad, 'real_scanner', 2200, 0.93, defaultEnhance);
                 const timestamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
 
                 state.items.push({
@@ -1799,7 +1764,7 @@
                     orientation: 'auto',
                     originalDataUrl: dataUrl,
                     quad: detectedQuad,
-                    filterMode: 'natural',
+                    filterMode: 'real_scanner',
                     removeShadow: true,
                     sharpenText: true,
                     enhanceMode: 'auto',
@@ -1901,8 +1866,8 @@
                 });
 
                 const isSubset = item.type === 'pdf' && item.selectedPages.length !== item.totalPages;
-                const shadowTag = (item.type === 'image' && item.removeShadow)
-                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">No-Shadow HD</span>`
+                const modeTag = (item.type === 'image' && item.filterMode === 'real_scanner')
+                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Scanner Asli</span>`
                     : '';
 
                 const typeBadge = item.type === 'pdf'
@@ -1914,7 +1879,7 @@
                     : `<i data-lucide="${item.type === 'pdf' ? 'file-text' : 'image'}" class="w-7 h-7 text-slate-400"></i>`;
 
                 const primaryActionBtn = item.type === 'image'
-                    ? `<button type="button" onclick="openCropModal(${index})" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="Edit Batas, Hapus Bayangan & Perjelas Teks">
+                    ? `<button type="button" onclick="openCropModal(${index})" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="Edit Batas, Mode Scanner Asli, Hapus Bayangan & Perjelas Teks">
                         <i data-lucide="crop" class="w-3.5 h-3.5"></i>
                         <span>Crop / Scan</span>
                        </button>`
@@ -1946,7 +1911,7 @@
                             <p class="font-bold text-sm sm:text-base text-slate-800 truncate" title="${item.name}">${item.name}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 ${typeBadge}
-                                ${shadowTag}
+                                ${modeTag}
                                 <span class="text-xs text-slate-500">${formatBytes(item.size)}</span>
                                 ${item.rotation !== 0 ? `<span class="text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">${item.rotation}°</span>` : ''}
                             </div>
@@ -2009,7 +1974,7 @@
             if (item.type === 'image' && item.originalDataUrl) {
                 item.quad = rotateQuad90CW(item.quad);
                 const imgEl = await loadImageElement(item.originalDataUrl);
-                const scanned = renderPerspectiveScannedDataUrl(imgEl, item.rotation, item.quad, item.filterMode, 2200, 0.92, {
+                const scanned = renderPerspectiveScannedDataUrl(imgEl, item.rotation, item.quad, item.filterMode, 2200, 0.93, {
                     removeShadow: item.removeShadow,
                     sharpenText: item.sharpenText,
                     enhanceMode: item.enhanceMode
@@ -2044,7 +2009,7 @@
                 itemIndex: index,
                 imgEl: imgEl,
                 rotation: item.rotation || 0,
-                filterMode: item.filterMode || 'natural',
+                filterMode: item.filterMode || 'real_scanner',
                 removeShadow: item.removeShadow !== false,
                 sharpenText: item.sharpenText !== false,
                 enhanceMode: item.enhanceMode || 'auto',
@@ -2061,7 +2026,7 @@
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — Atur 4 sudut, hapus bayangan & perjelas teks`;
+            cropFileSubtitle.textContent = `${item.name} — Atur 4 sudut, mode scanner asli & pertajam teks`;
             cropModal.classList.remove('hidden');
             safeRefreshIcons(cropModal);
             requestAnimationFrame(() => drawCropCanvas());
@@ -2107,16 +2072,20 @@
             cropCtx.imageSmoothingEnabled = true;
             cropCtx.imageSmoothingQuality = 'high';
             let cssFilter = [];
-            if (cs.removeShadow) {
-                cssFilter.push(cs.enhanceMode === 'max' ? 'brightness(1.12)' : 'brightness(1.06)');
-            }
-            if (cs.sharpenText) {
-                cssFilter.push(cs.enhanceMode === 'max' ? 'contrast(1.18)' : 'contrast(1.10)');
-            }
-            if (cs.filterMode === 'scan_doc') {
-                cssFilter.push('contrast(1.16) saturate(0.95)');
-            } else if (cs.filterMode === 'bw_doc') {
-                cssFilter.push('grayscale(1) contrast(1.4) brightness(1.06)');
+            if (cs.filterMode === 'real_scanner') {
+                cssFilter.push('brightness(1.14) contrast(1.24)');
+            } else {
+                if (cs.removeShadow) {
+                    cssFilter.push(cs.enhanceMode === 'max' ? 'brightness(1.16)' : 'brightness(1.10)');
+                }
+                if (cs.sharpenText) {
+                    cssFilter.push(cs.enhanceMode === 'max' ? 'contrast(1.22)' : 'contrast(1.14)');
+                }
+                if (cs.filterMode === 'scan_doc') {
+                    cssFilter.push('contrast(1.24) saturate(0.92)');
+                } else if (cs.filterMode === 'bw_doc') {
+                    cssFilter.push('grayscale(1) contrast(1.55) brightness(1.12)');
+                }
             }
             if (cssFilter.length > 0) {
                 cropCtx.filter = cssFilter.join(' ');
@@ -2249,10 +2218,10 @@
             const imgDrawY = loupeY - normY * zoomedH;
 
             ctx.save();
-            if (cs.filterMode === 'scan_doc') {
-                ctx.filter = 'contrast(1.18) brightness(1.05) saturate(0.95)';
+            if (cs.filterMode === 'real_scanner' || cs.filterMode === 'scan_doc') {
+                ctx.filter = 'contrast(1.22) brightness(1.10) saturate(0.95)';
             } else if (cs.filterMode === 'bw_doc') {
-                ctx.filter = 'grayscale(1) contrast(1.42) brightness(1.06)';
+                ctx.filter = 'grayscale(1) contrast(1.5) brightness(1.1)';
             }
             ctx.translate(imgDrawX + zoomedW / 2, imgDrawY + zoomedH / 2);
             ctx.rotate((cs.rotation * Math.PI) / 180);
@@ -2466,6 +2435,13 @@
         scanFilterSelect.addEventListener('change', (e) => {
             state.cropSession.filterMode = e.target.value;
             drawCropCanvas();
+            const labels = {
+                real_scanner: 'Mode Scanner Kertas Asli (Print) aktif.',
+                natural: 'Mode Warna Asli Tajam aktif.',
+                scan_doc: 'Mode Scan Kontras Kuat aktif.',
+                bw_doc: 'Mode Hitam-Putih Dokumen aktif.'
+            };
+            showToast(labels[e.target.value] || 'Mode tampilan diubah.', 'info');
         });
 
         toggleRemoveShadow.addEventListener('change', (e) => {
@@ -2499,9 +2475,7 @@
             if (!item || !cs.imgEl) return;
 
             loadingOverlay.classList.remove('hidden');
-            loadingSubtext.textContent = cs.removeShadow
-                ? 'Menghapus bayangan malam, meluruskan kertas & menjaga ketajaman HD...'
-                : 'Meluruskan perspektif kertas & menjaga ketajaman HD...';
+            loadingSubtext.textContent = 'Meratakan bayangan kertas, mempertajam huruf & menyiapkan hasil scanner...';
 
             setTimeout(() => {
                 try {
@@ -2513,7 +2487,7 @@
                     item.enhanceMode = cs.enhanceMode;
                     item.isScanned = true;
 
-                    const scanned = renderPerspectiveScannedDataUrl(cs.imgEl, item.rotation, item.quad, item.filterMode, 2400, 0.92, {
+                    const scanned = renderPerspectiveScannedDataUrl(cs.imgEl, item.rotation, item.quad, item.filterMode, 2400, 0.93, {
                         removeShadow: item.removeShadow,
                         sharpenText: item.sharpenText,
                         enhanceMode: item.enhanceMode
@@ -2530,7 +2504,7 @@
                         openCropModal(nextIdx);
                     } else {
                         closeCropModal();
-                        showToast('Dokumen HD berhasil dirapikan & siap masuk ke PDF.', 'success');
+                        showToast('Dokumen berhasil diubah jadi bersih seperti hasil scanner/print!', 'success');
                     }
                 } catch (err) {
                     loadingOverlay.classList.add('hidden');
@@ -2708,7 +2682,7 @@
             const maxDim = qualityMode === 'ultra_light' ? 1600 : (qualityMode === 'compressed' ? 2200 : 3400);
             const jpegQuality = qualityMode === 'ultra_light' ? 0.78 : (qualityMode === 'compressed' ? 0.85 : 0.95);
             const quad = item.quad || fullQuad();
-            const filterMode = item.filterMode || 'natural';
+            const filterMode = item.filterMode || 'real_scanner';
 
             return renderPerspectiveScannedDataUrl(imgEl, item.rotation || 0, quad, filterMode, maxDim, jpegQuality, {
                 removeShadow: item.removeShadow !== false,
