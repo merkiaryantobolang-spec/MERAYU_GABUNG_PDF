@@ -109,15 +109,19 @@
 #cropModal .border-slate-800 { border-color:#e2e8f0; }
 #cropModal .bg-slate-800 { background:#f1f5f9; }
 #cropModal .hover\:bg-slate-800:hover { background:#e2e8f0; }
-@media(min-width:900px){ #cropModal #cropStageContainer{min-height:320px;} #cropModal > div:last-child{max-height:38vh;} }
+#cropModal { height:100dvh; height:100vh; }
+#cropModal #cropStageContainer { flex:1 1 auto; min-height:0; height:auto; }
+#cropModal #cropCanvas { max-height:100%; }
+@media(min-width:900px){ #cropModal #cropStageContainer{min-height:0;} #cropModal > div:last-child{max-height:34vh;} }
+@media(max-width:640px){ #cropModal #cropStageContainer{min-height:0;padding:6px;} #cropModal > div:last-child{max-height:40vh;} }
 </style>
 <style>
 /* v16: kontrol crop ramah sentuh dan panel editor lebih bersih */
 #cropCanvas { max-width:100%; touch-action:none; }
-#cropStageContainer { min-height:260px; }
+#cropStageContainer { min-height:0; }
 #btnAiAutoScan { min-height:40px; }
 @media(max-width:640px){
-  #cropStageContainer{min-height:250px;padding:8px;}
+  #cropStageContainer{min-height:0;padding:6px;}
   #cropModal .flex.flex-wrap{gap:8px;}
   #cropModal button{min-height:38px;}
 }
@@ -257,20 +261,18 @@
 </label>
 </div>
 </div>
-<div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2">
+<div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-3">
 <label class="flex items-start gap-2.5 cursor-pointer">
 <input class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" id="enableCardSheet" type="checkbox"/>
-<span class="min-w-0">
-<span class="block text-sm font-bold text-indigo-900">Mode Kartu Depan + Belakang</span>
-<span class="block text-xs text-indigo-800/80 mt-0.5">Pilih dua foto kartu secara berurutan (depan lalu belakang). Keduanya ditata dalam satu halaman A4 dengan ukuran kartu standar 85,6 × 54 mm.</span>
-</span>
+<span class="min-w-0"><span class="block text-sm font-bold text-indigo-900">Susun Foto Kartu di Kertas A4</span>
+<span class="block text-xs text-indigo-800/80 mt-0.5">Aktifkan jika berkas yang diunggah berupa foto kartu identitas (misalnya KTP).</span></span>
 </label>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-<div><label for="cardPerPageSelect" class="block text-[11px] font-semibold text-indigo-900 mb-1">Jumlah kartu per halaman A4</label>
-<select id="cardPerPageSelect" class="w-full rounded-lg border border-indigo-200 bg-white px-2.5 py-2 text-xs text-indigo-950"><option value="2" selected>2 kartu berdampingan</option><option value="1">1 kartu per halaman</option></select></div>
-<div class="text-[11px] text-indigo-800 self-end">Ukuran cetak dikunci: 85,60 × 53,98 mm per kartu. Foto akan dipaskan tanpa mengubah rasio.</div>
-</div>
-<p class="text-[11px] text-indigo-700">Mode 2 kartu: urutkan foto berpasangan (depan lalu belakang, atau dua kartu berbeda). Sisa foto otomatis berlanjut ke halaman A4 berikutnya.</p>
+<div><label for="cardLayoutMode" class="block text-xs font-semibold text-indigo-900 mb-1">Jenis susunan kartu</label>
+<select id="cardLayoutMode" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2.5 text-sm text-indigo-950">
+<option value="single" selected>Satu sisi per foto — semua kartu ditumpuk ke bawah</option>
+<option value="frontback">KTP depan + belakang — 2 foto pertama berdampingan, kartu berikutnya di bawah</option>
+</select></div>
+<p class="text-[11px] leading-relaxed text-indigo-800">Setiap kartu dicetak ukuran standar 85,60 × 53,98 mm. Posisi mulai dari atas-tengah. Jarak antarbaris dibuat lega; jika ruang A4 tidak cukup, kartu berikutnya otomatis pindah ke halaman baru. Urutkan foto sebelum membuat PDF.</p>
 </div>
 <div class="grid grid-cols-2 gap-3">
 <div>
@@ -303,16 +305,10 @@
 <input class="w-full rounded-xl border-2 border-slate-300 bg-white pl-3.5 pr-12 py-2.5 text-sm sm:text-base font-semibold text-slate-900 focus:border-brand-600 focus:outline-none transition" id="outputFilename" placeholder="Contoh: Berkas_Lamaran_PT_Maju_Jaya" type="text" value="Berkas_Lamaran_Lengkap"/>
 <span class="absolute right-3 text-xs font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded select-none">.pdf</span>
 </div>
-<button class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 border border-slate-200 text-xs font-bold flex items-center gap-1 shrink-0 transition" id="btnSaveCustomPreset" title="Simpan nama ini ke preset" type="button">
-<i class="w-4 h-4" data-lucide="bookmark-plus"></i>
-<span class="hidden sm:inline">Simpan</span>
-</button>
+
 </div>
 </div>
-<div>
-<span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Preset Cepat Nama Berkas:</span>
-<div class="flex flex-wrap gap-1.5" id="presetListContainer"></div>
-</div>
+
 </div>
 </div>
 <!-- Tombol Aksi Utama -->
@@ -590,13 +586,6 @@
         window.onOpenCvError = function() { window.cvReady = false; };
         window.updateAiEngineBadge();
 
-        const DEFAULT_PRESETS = [
-            'Berkas_Lamaran_Lengkap',
-            'CV_Portofolio_Lengkap',
-            'Dokumen_KTP_KK_Ijazah',
-            'Lamaran_Kerja_2026'
-        ];
-
         const PAPER_SIZES_PT = {
             a4:     { short: 595.28, long: 841.89, label: 'A4' },
             f4:     { short: 609.45, long: 935.43, label: 'F4' },
@@ -611,7 +600,6 @@
             lastGeneratedArrayBuffer: null,
             lastGeneratedFilename: '',
             previewZoom: 1.0,
-            customPresets: (() => { try { const value = JSON.parse(localStorage.getItem('gabungpdf_custom_presets') || '[]'); return Array.isArray(value) ? value.filter(v => typeof v === 'string') : []; } catch { return []; } })(),
             cameraStream: null,
             cameraFacingMode: 'environment',
             cameraQualityTimer: null,
@@ -657,8 +645,6 @@
         const btnAddMoreCamera = document.getElementById('btnAddMoreCamera');
         const btnResetAll = document.getElementById('btnResetAll');
         const outputFilename = document.getElementById('outputFilename');
-        const btnSaveCustomPreset = document.getElementById('btnSaveCustomPreset');
-        const presetListContainer = document.getElementById('presetListContainer');
         const btnPreviewPdf = document.getElementById('btnPreviewPdf');
         const btnMergeDownload = document.getElementById('btnMergeDownload');
         const btnMergeText = document.getElementById('btnMergeText');
@@ -697,7 +683,7 @@
         const btnCropRedo = document.getElementById('btnCropRedo');
         const btnAiAutoScan = document.getElementById('btnAiAutoScan');
         const aiScanStatus = document.getElementById('aiScanStatus');
-        const cardPerPageSelect = document.getElementById('cardPerPageSelect');
+        const cardLayoutMode = document.getElementById('cardLayoutMode');
 
         // PDF Pages Modal
         const pdfPagesModal = document.getElementById('pdfPagesModal');
@@ -729,7 +715,6 @@
         const btnConfirmReset = document.getElementById('btnConfirmReset');
 
         safeCreateIcons();
-        renderPresets();
 
         function formatBytes(bytes) {
             if (bytes === 0) return '0 B';
@@ -764,65 +749,6 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3200);
         }
-
-        function saveCustomPresets() {
-            try { localStorage.setItem('gabungpdf_custom_presets', JSON.stringify(state.customPresets)); }
-            catch (error) { showToast('Preset tidak dapat disimpan oleh pengaturan browser.', 'warning'); }
-        }
-
-        // ================= PRESET NAMA BERKAS =================
-        function renderPresets() {
-            presetListContainer.innerHTML = '';
-            DEFAULT_PRESETS.forEach(name => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 border border-slate-200 text-xs font-medium text-slate-700 transition';
-                btn.textContent = name;
-                btn.addEventListener('click', () => {
-                    outputFilename.value = name;
-                    outputFilename.focus();
-                    showToast(`Nama file diubah ke "${name}.pdf"`, 'info');
-                });
-                presetListContainer.appendChild(btn);
-            });
-
-            state.customPresets.forEach((name, idx) => {
-                const wrap = document.createElement('div');
-                wrap.className = 'inline-flex items-center rounded-lg bg-brand-50 border border-brand-200 text-xs font-semibold text-brand-700 overflow-hidden';
-                wrap.innerHTML = `
-                    <button type="button" class="px-2.5 py-1.5 hover:bg-brand-100 transition">${name}</button>
-                    <button type="button" class="px-1.5 py-1.5 hover:bg-rose-100 hover:text-rose-600 text-brand-500 border-l border-brand-200 transition" title="Hapus Preset">×</button>
-                `;
-                wrap.children[0].addEventListener('click', () => {
-                    outputFilename.value = name;
-                    outputFilename.focus();
-                    showToast(`Nama file diubah ke "${name}.pdf"`, 'info');
-                });
-                wrap.children[1].addEventListener('click', () => {
-                    state.customPresets.splice(idx, 1);
-                    saveCustomPresets();
-                    renderPresets();
-                    showToast('Preset kustom dihapus.', 'info');
-                });
-                presetListContainer.appendChild(wrap);
-            });
-        }
-
-        btnSaveCustomPreset.addEventListener('click', () => {
-            const raw = outputFilename.value.trim().replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]/g, '_');
-            if (!raw) {
-                showToast('Isi nama file terlebih dahulu sebelum disimpan ke preset.', 'warning');
-                return;
-            }
-            if (!DEFAULT_PRESETS.includes(raw) && !state.customPresets.includes(raw)) {
-                state.customPresets.push(raw);
-                saveCustomPresets();
-                renderPresets();
-                showToast(`Preset "${raw}" berhasil disimpan!`, 'success');
-            } else {
-                showToast('Nama tersebut sudah ada di daftar preset.', 'info');
-            }
-        });
 
         // ================= HELPER GAMBAR & DETEKSI AI MULTI-ENGINE =================
         function readDataUrl(file) {
@@ -2421,8 +2347,8 @@
 
             const rect = cropStageContainer.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            const cssW = Math.max(240, Math.floor(rect.width - 10));
-            const cssH = Math.max(170, Math.floor(rect.height - 10));
+            const cssW = Math.max(180, Math.floor(rect.width - 12));
+            const cssH = Math.max(140, Math.floor(rect.height - 12));
 
             cropCanvas.style.width = cssW + 'px';
             cropCanvas.style.height = cssH + 'px';
@@ -3051,19 +2977,15 @@
             const targetRatio = width / height;
             const sourceRatio = source.width / source.height;
             let sx = 0, sy = 0, sw = source.width, sh = source.height;
-            if (sourceRatio > targetRatio) {
-                sw = source.height * targetRatio;
-                sx = (source.width - sw) / 2;
-            } else {
-                sh = source.width / targetRatio;
-                sy = (source.height - sh) / 2;
-            }
             const canvas = document.createElement('canvas');
             canvas.width = 1200;
             canvas.height = Math.round(1200 / targetRatio);
             const ctx = canvas.getContext('2d', { alpha: false });
             ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+            // Fit seluruh foto ke bidang kartu agar tepi kartu, tulisan, dan nomor tidak terpotong.
+            const fit = Math.min(canvas.width / source.width, canvas.height / source.height);
+            const drawW = source.width * fit, drawH = source.height * fit;
+            ctx.drawImage(source, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
             const jpeg = canvas.toDataURL('image/jpeg', 0.94);
             const binary = atob(jpeg.split(',')[1]);
             const bytes = new Uint8Array(binary.length);
@@ -3111,31 +3033,46 @@
                 } else if (item.type === 'image') {
                     const processed = await processImageForPdf(item, qualityMode);
                     const cardMode = !!(enableCardSheet && enableCardSheet.checked);
-                    const nextItem = state.items[i + 1];
-                    const cardsPerPage = cardPerPageSelect ? Number(cardPerPageSelect.value || 2) : 2;
-                    const hasPair = cardMode && cardsPerPage === 2 && nextItem && nextItem.type === 'image';
-
                     if (cardMode) {
-                        // Mode kartu selalu memakai satu lembar A4 portrait, terlepas dari pilihan ukuran dokumen umum.
-                        const cardPageWidth = PAPER_SIZES_PT.a4.short;
-                        const cardPageHeight = PAPER_SIZES_PT.a4.long;
-                        const page = mergedPdf.addPage([cardPageWidth, cardPageHeight]);
-                        const mm = 72 / 25.4;
-                        const cardW = 85.60 * mm, cardH = 53.98 * mm, gap = 8 * mm;
-                        const totalW = cardW * (hasPair ? 2 : 1) + (hasPair ? gap : 0);
-                        const left = (cardPageWidth - totalW) / 2;
-                        const topMargin = 34 * mm;
-                        const cardY = cardPageHeight - (topMargin * 72 / 25.4) - cardH;
+                        // Susunan kartu berbaris dari atas ke bawah. Mode depan-belakang
+                        // hanya memasangkan dua foto pertama; foto selanjutnya tetap satu per baris.
+                        const pageW = PAPER_SIZES_PT.a4.short, pageH = PAPER_SIZES_PT.a4.long;
+                        const mm = 72 / 25.4, cardW = 85.60 * mm, cardH = 53.98 * mm;
+                        const verticalGap = 12 * mm, topMargin = 16 * mm;
+                        const mode = cardLayoutMode ? cardLayoutMode.value : 'single';
+                        const pairFirst = mode === 'frontback' && i === 0 && state.items[i + 1] && state.items[i + 1].type === 'image';
                         const labelFont = await mergedPdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
-                        page.drawText(hasPair ? 'DEPAN' : 'KARTU', { x: left, y: cardY + cardH + 8, size: 8, font: labelFont });
-                        await drawCardOnPage(mergedPdf, page, processed.dataUrl, left, cardY, cardW, cardH);
-                        if (hasPair) {
-                            loadingSubtext.textContent = `Menata sisi belakang kartu: ${nextItem.name}`;
-                            const back = await processImageForPdf(nextItem, qualityMode);
-                            const backX = left + cardW + gap;
-                            page.drawText('BELAKANG', { x: backX, y: cardY + cardH + 8, size: 8, font: labelFont });
-                            await drawCardOnPage(mergedPdf, page, back.dataUrl, backX, cardY, cardW, cardH);
+                        let page = null, rowY = null;
+                        const addCardPage = () => { page = mergedPdf.addPage([pageW, pageH]); rowY = pageH - topMargin - cardH; };
+                        addCardPage();
+                        const drawOne = async (it, x, label) => {
+                            const result = it === item ? processed : await processImageForPdf(it, qualityMode);
+                            if (label) page.drawText(label, { x, y: rowY + cardH + 5, size: 7, font: labelFont });
+                            await drawCardOnPage(mergedPdf, page, result.dataUrl, x, rowY, cardW, cardH);
+                        };
+                        if (pairFirst) {
+                            const gapX = 8 * mm, x1 = (pageW - (2 * cardW + gapX)) / 2, x2 = x1 + cardW + gapX;
+                            await drawOne(item, x1, 'DEPAN');
+                            await drawOne(state.items[i + 1], x2, 'BELAKANG');
                             i++;
+                            rowY -= cardH + verticalGap;
+                        } else {
+                            const x = (pageW - cardW) / 2;
+                            await drawOne(item, x, 'KARTU');
+                            rowY -= cardH + verticalGap;
+                        }
+                        // Foto kartu setelah pasangan pertama atau foto tunggal berikutnya
+                        // ditempatkan di tengah dan tidak pernah saling menimpa.
+                        while (i + 1 < state.items.length && state.items[i + 1].type === 'image' && enableCardSheet.checked) {
+                            const candidate = state.items[i + 1];
+                            // Hanya teruskan rangkaian kartu berurutan; berkas PDF memutus rangkaian.
+                            if (rowY < 10 * mm) { addCardPage(); }
+                            const x = (pageW - cardW) / 2;
+                            const result = await processImageForPdf(candidate, qualityMode);
+                            page.drawText('KARTU', { x, y: rowY + cardH + 5, size: 7, font: labelFont });
+                            await drawCardOnPage(mergedPdf, page, result.dataUrl, x, rowY, cardW, cardH);
+                            i++;
+                            rowY -= cardH + verticalGap;
                         }
                     } else {
                         const binaryStr = atob(processed.dataUrl.split(',')[1]);
