@@ -17,44 +17,9 @@
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <!-- pdf.js untuk merender thumbnail, pilih halaman, & preview PDF langsung di HP -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<!-- OpenCV.js (WebAssembly) untuk segmentasi GrabCut, deteksi tepi & hapus bayangan 100% lokal -->
-<script async="" onerror="onOpenCvError()" onload="onOpenCvReady()" src="https://docs.opencv.org/4.8.0/opencv.js"></script>
-<!-- MediaPipe Tasks Vision (AI Deep Learning Object/Document Segmentation 100% Lokal di Browser) -->
-<script type="module">
-        import { FilesetResolver, InteractiveSegmenter, ImageSegmenter } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+<!-- OpenCV dinonaktifkan saat startup untuk mencegah tab macet; deteksi lokal fallback tetap tersedia. -->
+<!-- Mesin AI berat tidak dimuat saat halaman dibuka; aplikasi memakai deteksi lokal ringan agar UI tetap responsif. -->
 
-        window.aiSegmenter = null;
-        window.aiSegmenterType = null;
-
-        async function initAiVisionEngine() {
-            try {
-                const vision = await FilesetResolver.forVisionTasks(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-                );
-                // Gunakan model segmentasi objek/foreground berakurasi tinggi (Magic Touch / DeepLab)
-                window.aiSegmenter = await InteractiveSegmenter.createFromOptions(vision, {
-                    baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite",
-                        delegate: "GPU"
-                    },
-                    outputCategoryMask: true,
-                    outputConfidenceMasks: false
-                });
-                window.aiSegmenterType = "magic_touch";
-                if (typeof window.updateAiEngineBadge === "function") {
-                    window.updateAiEngineBadge();
-                }
-            } catch (err) {
-                console.warn("AI Deep Learning Vision fallback ke Hybrid OpenCV:", err);
-                window.aiSegmenter = null;
-                if (typeof window.updateAiEngineBadge === "function") {
-                    window.updateAiEngineBadge();
-                }
-            }
-        }
-
-        initAiVisionEngine();
-    </script>
 <script>
         if (window.tailwind) window.tailwind.config = {
             theme: {
@@ -115,6 +80,9 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+    
+        #loadingOverlay[style*="display: none"] { pointer-events: none !important; }
+        #btnSelectFiles, #btnOpenCamera { position: relative; z-index: 2; pointer-events: auto !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
@@ -1336,11 +1304,9 @@
             };
         }
 
-        async function ensureAiEnginesReady(timeoutMs = 2600) {
-            const start = Date.now();
-            while ((!window.aiSegmenter || !window.cvReady) && Date.now() - start < timeoutMs) {
-                await new Promise(r => setTimeout(r, 120));
-            }
+        async function ensureAiEnginesReady() {
+            // Tidak menunggu unduhan model AI saat unggah; gunakan deteksi lokal ringan.
+            return true;
         }
 
         function autoDetectDocumentQuad(img, rotation = 0) {
@@ -3174,10 +3140,11 @@
 
         // Event Listeners Upload & Drag-and-Drop
         btnSelectFiles.addEventListener('click', (e) => {
+            e.preventDefault();
             e.stopPropagation();
             fileInput.click();
         });
-        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('click', (e) => { if (e.target.closest('button')) return; fileInput.click(); });
         btnAddMore.addEventListener('click', () => fileInput.click());
 
         fileInput.addEventListener('change', (e) => {
