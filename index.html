@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>GabungPDF Pro — Document Studio v20</title>
+<title>GabungPDF Pro — Document Studio v25</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Inter -->
@@ -139,9 +139,9 @@
 </style>
 <style>
 /* v16: kontrol crop ramah sentuh dan panel editor lebih bersih */
-#cropCanvas { max-width:100%; touch-action:none; }
+#cropCanvas { max-width:100%; touch-action:none; pointer-events:auto; user-select:none; -webkit-user-select:none; }
 #cropStageContainer { min-height:0; flex:1 1 0%; }
-#cropModal #cropCanvas { object-fit:contain; }
+#cropModal #cropCanvas { object-fit:contain; pointer-events:auto; touch-action:none; }
 #btnAiAutoScan { min-height:40px; }
 @media(max-width:640px){
   #cropStageContainer{min-height:0;padding:6px;}
@@ -406,7 +406,7 @@
 </button>
 <div class="text-center min-w-0 flex-1">
 <h4 class="font-bold text-xs sm:text-sm truncate">Sesuaikan Batas &amp; Rapikan Dokumen</h4>
-<p class="text-[11px] text-slate-500 truncate" id="cropFileSubtitle">Deteksi tepi otomatis • hasil dapat disesuaikan dengan 8 titik</p>
+<p class="text-[11px] text-slate-500 truncate" id="cropFileSubtitle">Geser 4 sudut atau 4 titik tengah untuk crop manual</p>
 </div>
 <button class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md shrink-0" id="btnApplyCrop" type="button">
 <i class="w-4 h-4" data-lucide="check"></i>
@@ -414,7 +414,7 @@
 </button>
 </div>
 <!-- Area Kanvas Crop + Kaca Pembesar -->
-<div class="flex-1 min-h-[190px] w-full bg-slate-200 flex items-center justify-center p-2 sm:p-6 overflow-hidden select-none relative" id="cropStageContainer">
+<div class="flex-1 min-h-[190px] w-full bg-slate-200 flex items-center justify-center p-2 sm:p-6 overflow-hidden select-none relative" id="cropStageContainer" aria-label="Area edit crop manual">
 <canvas class="touch-none cursor-crosshair block bg-white rounded-lg shadow-xl" id="cropCanvas"></canvas>
 </div>
 <!-- Panel Kontrol Bawah di Dalam Menu Edit -->
@@ -460,7 +460,7 @@
 </div>
 </div>
 <div id="aiScanStatus" class="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs text-violet-900 leading-relaxed" role="status">
-<strong>Auto Crop lokal.</strong> Aplikasi memperkirakan batas dokumen langsung di perangkat. Periksa dan sesuaikan titik crop sebelum menerapkan; jika batas tidak jelas, foto penuh tetap dipertahankan.
+<strong>Mode edit manual aktif.</strong> Geser 4 titik sudut untuk mengatur sudut kertas, atau 4 titik tengah untuk menggeser sisi. Foto asli tetap aman. Auto Crop hanya berjalan jika tombolnya kamu tekan.
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
 <!-- Toggle Hapus Bayangan -->
@@ -2426,7 +2426,7 @@
                 pushCropHistory();
                 drawCropCanvas();
                 if (aiScanStatus) aiScanStatus.innerHTML = '<strong>Batas kertas belum terdeteksi dengan yakin.</strong> Foto utuh dipertahankan agar tidak ada isi yang terpotong. Geser titik crop bila diperlukan.';
-                showToast('Tepi kertas belum cukup jelas; foto utuh dipertahankan.', 'warning');
+                showToast('Auto Crop belum yakin menemukan tepi. Foto utuh tetap aman; silakan atur 8 titik secara manual.', 'info');
                 return false;
             } catch (err) {
                 console.warn('Auto Crop gagal:', err);
@@ -2443,6 +2443,7 @@
             const item = state.items[index];
             if (!item || item.type !== 'image') return;
 
+            try {
             const imgEl = await loadImageElement(item.originalDataUrl);
             state.cropSession = {
                 itemIndex: index,
@@ -2469,10 +2470,21 @@
             toggleSharpenText.checked = state.cropSession.sharpenText;
             enhanceModeSelect.value = state.cropSession.enhanceMode;
 
-            cropFileSubtitle.textContent = `${item.name} — Deteksi otomatis akan mencari batas dokumen`;
+            cropFileSubtitle.textContent = `${item.name} — Atur crop manual dengan 8 titik; Auto Crop opsional`; 
             state.cropSession.aiCorrectedDataUrl = null;
             cropModal.classList.remove('hidden');
-            requestAnimationFrame(() => { drawCropCanvas(); runOnlineAIAutoScan(); });
+            if (window.lucide) window.lucide.createIcons();
+            requestAnimationFrame(() => {
+                drawCropCanvas();
+                // Ukur ulang setelah modal tampil supaya koordinat sentuh sesuai
+                // dengan ukuran kanvas yang benar-benar terlihat.
+                requestAnimationFrame(drawCropCanvas);
+            });
+            } catch (error) {
+                console.error('Editor gambar gagal dibuka:', error);
+                cropModal.classList.add('hidden');
+                showToast('Foto berhasil dimuat, tetapi editor gagal dibuka: ' + (error.message || error), 'error');
+            }
         };
 
         if (btnAiAutoScan) btnAiAutoScan.addEventListener('click', runOnlineAIAutoScan);
@@ -2710,11 +2722,16 @@
 
         function getPointerPosInCanvas(e) {
             const rect = cropCanvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const clientX = e.clientX;
+            const clientY = e.clientY;
+            // Kanvas digambar dalam satuan CSS pixel, sedangkan ukuran buffer
+            // mengikuti devicePixelRatio. Pemetaan ini menjaga titik sentuh
+            // tetap tepat pada zoom browser / layar HP / resize.
+            const logicalW = cropCanvas.width / (window.devicePixelRatio || 1);
+            const logicalH = cropCanvas.height / (window.devicePixelRatio || 1);
             return {
-                x: clientX - rect.left,
-                y: clientY - rect.top
+                x: rect.width ? (clientX - rect.left) * logicalW / rect.width : 0,
+                y: rect.height ? (clientY - rect.top) * logicalH / rect.height : 0
             };
         }
 
@@ -2739,24 +2756,23 @@
                 br: { x: ox + cs.quad.br.x * dw, y: oy + cs.quad.br.y * dh },
                 bl: { x: ox + cs.quad.bl.x * dw, y: oy + cs.quad.bl.y * dh }
             };
-
             const edgeMidPts = {
                 top:    { x: (pts.tl.x + pts.tr.x) / 2, y: (pts.tl.y + pts.tr.y) / 2 },
                 right:  { x: (pts.tr.x + pts.br.x) / 2, y: (pts.tr.y + pts.br.y) / 2 },
                 bottom: { x: (pts.bl.x + pts.br.x) / 2, y: (pts.bl.y + pts.br.y) / 2 },
                 left:   { x: (pts.tl.x + pts.bl.x) / 2, y: (pts.tl.y + pts.bl.y) / 2 }
             };
-            // Dahulukan titik tengah supaya area sentuhnya tidak tertutup hit-area sudut.
-            for (const [key, pt] of Object.entries(edgeMidPts)) {
-                if (Math.hypot(px - pt.x, py - pt.y) <= 34) return key;
-            }
+            // Sudut diprioritaskan agar tidak tertangkap hit-area titik tengah
+            // pada layar kecil atau saat gambar tampil dalam ukuran ringkas.
+            const cornerRadius = Math.max(22, Math.min(34, Math.min(dw, dh) * 0.075));
             for (const [key, pt] of Object.entries(pts)) {
-                if (Math.hypot(px - pt.x, py - pt.y) <= 32) return key;
+                if (Math.hypot(px - pt.x, py - pt.y) <= cornerRadius) return key;
             }
-
-            if (pointInPolygon(px, py, [pts.tl, pts.tr, pts.br, pts.bl])) {
-                return 'move';
+            const edgeRadius = Math.max(24, Math.min(38, Math.min(dw, dh) * 0.085));
+            for (const [key, pt] of Object.entries(edgeMidPts)) {
+                if (Math.hypot(px - pt.x, py - pt.y) <= edgeRadius) return key;
             }
+            if (pointInPolygon(px, py, [pts.tl, pts.tr, pts.br, pts.bl])) return 'move';
             return null;
         }
 
@@ -2836,12 +2852,18 @@
         // agar 8 handle lebih mudah dipilih; gerakan tidak bergantung pada titik pixel kecil.
         cropCanvas.style.touchAction = 'none';
         cropCanvas.addEventListener('pointerdown', (e) => {
-            try { cropCanvas.setPointerCapture(e.pointerId); } catch (_) {}
             onCropPointerDown(e);
+            if (state.cropSession.activeHandle) {
+                try { cropCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
         });
         cropCanvas.addEventListener('pointermove', onCropPointerMove);
-        cropCanvas.addEventListener('pointerup', onCropPointerUp);
+        cropCanvas.addEventListener('pointerup', (e) => {
+            onCropPointerUp();
+            try { if (cropCanvas.hasPointerCapture(e.pointerId)) cropCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        });
         cropCanvas.addEventListener('pointercancel', onCropPointerUp);
+        cropCanvas.addEventListener('lostpointercapture', onCropPointerUp);
 
         window.addEventListener('resize', () => {
             if (!cropModal.classList.contains('hidden')) drawCropCanvas();
