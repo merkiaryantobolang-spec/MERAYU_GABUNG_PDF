@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>GabungPDF Pro — Document Studio v26</title>
+<title>GabungPDF Pro — By  MERAYU</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Inter -->
@@ -232,6 +232,85 @@
   #cropModal > div:first-child button { padding-left: 9px !important; padding-right: 9px !important; }
   #cropModal > div:first-child h4 { font-size: 11px !important; }
   #cropModal > div:first-child p { font-size: 9px !important; }
+}
+</style>
+
+
+<style id="v29-responsive-no-overlap">
+/* v29: layout adaptif lintas perangkat; semua grup aksi boleh turun baris, bukan saling menimpa. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+main, header, footer, section, article, #workspacePanel, #fileList { min-width: 0; }
+/* Flex child panjang harus boleh mengecil; teks panjang boleh pindah baris. */
+#workspacePanel .flex > *, #fileList .flex > *, #cropModal .flex > * { min-width: 0; }
+#dropZone p, #workspacePanel p, #fileList span, #fileList h3, #fileList h4 { overflow-wrap: anywhere; }
+button, select, input { max-width: 100%; }
+button { line-height: 1.25; }
+/* Toolbar daftar dokumen: kontrol tidak memaksa satu baris. */
+#workspacePanel > .bg-white:first-child > div:last-child { min-width: 0; }
+#workspacePanel > .bg-white:first-child select { min-width: 0; }
+#fileList > div { min-width: 0; }
+#fileList button { white-space: normal; }
+/* Panel pengaturan dan aksi utama. */
+#sizeEstimateBox, #actualResultSizeBox { max-width: 100%; flex-wrap: wrap; }
+#btnPreviewPdf, #btnMergeDownload { min-width: 0; white-space: normal; }
+/* Editor: toolbar kontrol fleksibel dan bisa turun baris dengan jarak konsisten. */
+#cropModal > div:first-child { min-width: 0; }
+#cropModal > div:first-child button { flex: 0 0 auto; }
+#cropModal > div:last-child > .flex:first-child { justify-content: flex-start !important; align-items: center; flex-wrap: wrap !important; }
+#cropModal > div:last-child > .flex:first-child > button,
+#cropModal > div:last-child > .flex:first-child > select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+#cropModal > div:last-child button { white-space: normal; }
+#cropModal > div:last-child select { min-width: 0; max-width: 100%; }
+#cropModal #cropStageContainer { min-width: 0; }
+#cropModal #cropCanvas { max-width: 100%; }
+/* Modal lain juga tidak boleh melebar keluar layar. */
+#pdfPagesModal > div, #previewModal > div, #cameraModal > div { min-width: 0; max-width: 100vw; }
+@media (max-width: 640px) {
+  main { padding-left: 12px !important; padding-right: 12px !important; }
+  header > div { gap: 8px !important; padding-left: 12px !important; padding-right: 12px !important; }
+  header > div > div:first-child { gap: 8px !important; }
+  header h1 { font-size: 16px !important; }
+  header > div > div:last-child { gap: 5px !important; }
+  #dropZone { padding: 16px 12px !important; }
+  #dropZone h2 { line-height: 1.35; }
+  #dropZone > div > div:last-child { display: grid !important; grid-template-columns: minmax(0,1fr); }
+  #btnSelectFiles, #btnOpenCamera { width: 100%; min-width: 0; }
+  #workspacePanel > .bg-white:first-child { padding: 12px !important; }
+  #workspacePanel > .bg-white:first-child > div:last-child { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  #workspacePanel > .bg-white:first-child > div:last-child select { grid-column: 1 / -1; width: 100%; }
+  #workspacePanel > .bg-white:first-child > div:last-child button { width: 100%; min-width: 0; }
+  #workspacePanel > section { padding: 14px !important; }
+  #workspacePanel .grid.grid-cols-3 { grid-template-columns: 1fr !important; }
+  #btnPreviewPdf, #btnMergeDownload { width: 100%; }
+  #toastContainer { right: 0 !important; left: 0 !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; width: 100% !important; max-width: none !important; padding: 0 12px !important; }
+  /* Editor header: tombol tetap utuh, judul boleh menyusut. */
+  #cropModal > div:first-child { gap: 6px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  #cropModal > div:first-child button { min-height: 40px !important; padding: 8px 9px !important; font-size: 12px !important; }
+  #cropModal > div:first-child > div { flex: 1 1 0; }
+  #cropModal > div:first-child h4 { font-size: clamp(10px, 3vw, 13px) !important; }
+  #cropModal > div:first-child p { font-size: 9px !important; }
+  #cropModal:not(.hidden) { grid-template-rows: auto minmax(150px,1fr) minmax(0,42dvh) !important; }
+  #cropModal > div:last-child { padding: 10px 10px max(12px,env(safe-area-inset-bottom)) !important; }
+  #cropModal > div:last-child > .flex:first-child { gap: 6px !important; }
+  #cropModal > div:last-child > .flex:first-child button,
+  #cropModal > div:last-child > .flex:first-child select { min-height: 38px; font-size: 11px !important; }
+}
+@media (max-width: 360px) {
+  header h1 { font-size: 14px !important; }
+  header > div > div:first-child > div:first-child { width: 34px !important; height: 34px !important; }
+  #cropModal:not(.hidden) { grid-template-rows: auto minmax(130px,1fr) minmax(0,45dvh) !important; }
+  #cropModal > div:first-child button { padding-left: 7px !important; padding-right: 7px !important; }
+  #cropModal > div:last-child > .flex:first-child > button,
+  #cropModal > div:last-child > .flex:first-child > select { flex: 1 1 calc(50% - 6px); }
+}
+@media (min-width: 641px) {
+  #workspacePanel > .bg-white:first-child > div:last-child { flex-wrap: wrap; justify-content: flex-end; }
+  #cropModal > div:last-child > .flex:first-child { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 </style>
 
@@ -1887,15 +1966,29 @@
                             }
                             const arrayBuffer = await file.arrayBuffer();
                             const pdfMeta = await generatePdfMetadata(arrayBuffer);
-                            const allPages = Array.from({ length: pdfMeta.totalPages }, (_, i) => i + 1);
-                            state.items.push({
-                                id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
-                                name: file.name, type: 'pdf', size: file.size, receivedAt: Date.now() + idx, lastModified: file.lastModified || Date.now(),
-                                totalPages: pdfMeta.totalPages, selectedPages: allPages,
-                                rotation: 0, thumbnailUrl: pdfMeta.thumbnailUrl, arrayBuffer
-                            });
-                            newlyAddedPdfIndices.push(state.items.length - 1);
-                            addedCount++;
+                            const pdfDocForThumbs = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+                            for (let pageNo = 1; pageNo <= pdfMeta.totalPages; pageNo++) {
+                                let pageThumb = pdfMeta.thumbnailUrl;
+                                try {
+                                    const pdfPage = await pdfDocForThumbs.getPage(pageNo);
+                                    const viewport = pdfPage.getViewport({ scale: 0.32 });
+                                    const thumbCanvas = document.createElement('canvas');
+                                    thumbCanvas.width = viewport.width; thumbCanvas.height = viewport.height;
+                                    await pdfPage.render({ canvasContext: thumbCanvas.getContext('2d'), viewport }).promise;
+                                    pageThumb = thumbCanvas.toDataURL('image/jpeg', 0.68);
+                                } catch (thumbError) { console.warn('Pratinjau halaman PDF gagal dibuat:', pageNo, thumbError); }
+                                state.items.push({
+                                    id: 'pdfpage_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
+                                    name: file.name, displayName: `${file.name} — Halaman ${pageNo}`,
+                                    type: 'pdf', size: file.size, receivedAt: Date.now() + idx + pageNo / 1000,
+                                    lastModified: file.lastModified || Date.now(), totalPages: 1,
+                                    sourceTotalPages: pdfMeta.totalPages, sourcePageNumber: pageNo,
+                                    selectedPages: [pageNo], rotation: 0, thumbnailUrl: pageThumb,
+                                    arrayBuffer
+                                });
+                                newlyAddedPdfIndices.push(state.items.length - 1);
+                                addedCount++;
+                            }
                         } else {
                             const originalDataUrl = await readDataUrl(file);
                             if (!originalDataUrl) throw new Error('Foto tidak dapat dibaca oleh browser.');
@@ -1937,7 +2030,7 @@
                     state.cropQueue = newlyAddedImageIndices.slice(1);
                     openCropModal(newlyAddedImageIndices[0]);
                 } else if (newlyAddedPdfIndices.length > 0) {
-                    openPdfPagesModal(newlyAddedPdfIndices[0]);
+                    showToast(`${newlyAddedPdfIndices.length} halaman PDF berhasil dimasukkan sebagai menu terpisah.`, 'success');
                 } else if (addedCount > 0) {
                     showToast(`${addedCount} dokumen berhasil dimuat.`, 'success');
                 }
@@ -2137,6 +2230,7 @@
                     id: 'cam_' + Date.now(),
                     name: `Scan_Kamera_${timestamp}.jpg`,
                     type: 'image', pageMode: pendingUploadMode, cardSide: pendingUploadMode === 'card' ? pendingCardSide : null,
+                    cardGroupId: pendingUploadMode === 'card' ? (pendingCardGroupId || ('cardgrp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))) : null,
                     size: Math.round(dataUrl.length * 0.75),
                     totalPages: 1,
                     selectedPages: [1],
@@ -2201,7 +2295,7 @@
             state.items.forEach(item => {
                 if (item.type === 'pdf') {
                     const ratio = item.totalPages > 0 ? (item.selectedPages.length / item.totalPages) : 1;
-                    estimatedBytes += item.size * ratio;
+                    estimatedBytes += item.size * (item.sourceTotalPages ? (1 / item.sourceTotalPages) : ratio);
                 } else {
                     const factor = qualityMode === 'ultra_light' ? 0.14 : (qualityMode === 'compressed' ? 0.26 : 0.6);
                     estimatedBytes += Math.max(40000, item.size * factor);
@@ -2221,6 +2315,8 @@
             const item = state.items[index];
             if (!item || item.type !== 'image') return;
             item.pageMode = mode === 'card' ? 'card' : 'normal';
+            if (item.pageMode === 'card') { item.cardGroupId = item.cardGroupId || ('cardgrp_' + item.id); item.cardSide = item.cardSide || 'front'; }
+            else { item.cardGroupId = null; item.cardSide = null; }
             showToast(item.pageMode === 'card' ? 'Berkas ditandai sebagai kartu.' : 'Berkas ditandai sebagai dokumen biasa.', 'success');
             renderFileList();
         }
@@ -2261,6 +2357,34 @@
             const selectedPaperLabel = PAPER_SIZES_PT[paperSizeSelect.value]?.label || 'A4';
 
             state.items.forEach((item, index) => {
+                // Dua sisi identitas dengan groupId sama ditampilkan sebagai satu menu.
+                if (item.type === 'image' && item.pageMode === 'card' && item.cardGroupId) {
+                    const partnerIndex = state.items.findIndex((other, otherIndex) => otherIndex !== index && other.type === 'image' && other.pageMode === 'card' && other.cardGroupId === item.cardGroupId && other.cardSide !== item.cardSide);
+                    if (partnerIndex >= 0) {
+                        if (index > partnerIndex) return;
+                        const partner = state.items[partnerIndex];
+                        const frontIndex = item.cardSide === 'front' ? index : partnerIndex;
+                        const backIndex = item.cardSide === 'back' ? index : partnerIndex;
+                        const frontItem = state.items[frontIndex], backItem = state.items[backIndex];
+                        const groupCard = document.createElement('div');
+                        groupCard.className = 'bg-white border border-indigo-200 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col gap-3';
+                        groupCard.draggable = true;
+                        groupCard.dataset.index = index;
+                        groupCard.addEventListener('dragstart', (e) => { state.draggedIndex = index; groupCard.classList.add('item-dragging'); e.dataTransfer.effectAllowed = 'move'; });
+                        groupCard.addEventListener('dragend', () => { groupCard.classList.remove('item-dragging'); state.draggedIndex = null; });
+                        groupCard.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
+                        groupCard.addEventListener('drop', e => { e.preventDefault(); if (state.draggedIndex !== null && state.draggedIndex !== index) moveItem(state.draggedIndex, index); });
+                        groupCard.innerHTML = `
+                            <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">${Math.min(index, partnerIndex) + 1}</span><div><p class="font-extrabold text-sm text-slate-800">Identitas kartu — Depan & Belakang</p><p class="text-[11px] text-slate-500">Satu kelompok • satu lembar A4</p></div></div><i data-lucide="grip-vertical" class="w-5 h-5 text-slate-400"></i></div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-2"><div class="aspect-[1.586/1] flex items-center justify-center overflow-hidden rounded-lg bg-white"><img src="${frontItem.thumbnailUrl || ''}" class="max-w-full max-h-full object-contain" alt="Kartu depan"></div><p class="text-xs font-bold text-center mt-2">Depan</p><button type="button" onclick="openCropModal(${frontIndex})" class="mt-2 w-full px-2 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold">Edit Depan</button></div>
+                                <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-2"><div class="aspect-[1.586/1] flex items-center justify-center overflow-hidden rounded-lg bg-white"><img src="${backItem.thumbnailUrl || ''}" class="max-w-full max-h-full object-contain" alt="Kartu belakang"></div><p class="text-xs font-bold text-center mt-2">Belakang</p><button type="button" onclick="openCropModal(${backIndex})" class="mt-2 w-full px-2 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold">Edit Belakang</button></div>
+                            </div>
+                            <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="moveItem(${Math.min(index,partnerIndex)}, ${Math.min(index,partnerIndex)-1})" ${Math.min(index,partnerIndex)===0?'disabled':''} class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold disabled:opacity-40">↑ Atas</button><button type="button" onclick="moveItem(${Math.min(index,partnerIndex)}, ${Math.max(index,partnerIndex)+1})" ${Math.max(index,partnerIndex)>=state.items.length-1?'disabled':''} class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold disabled:opacity-40">↓ Bawah</button><button type="button" onclick="removeItem(${index})" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Hapus Kelompok</button></div>`;
+                        fileList.appendChild(groupCard);
+                        return;
+                    }
+                }
                 const card = document.createElement('div');
                 card.className = 'bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-xs hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center gap-3 select-none';
                 card.draggable = true;
@@ -2292,7 +2416,7 @@
                     : '';
 
                 const typeBadge = item.type === 'pdf'
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold ${isSubset ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">PDF • ${item.selectedPages.length}/${item.totalPages} Hal</span>`
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700">PDF • Hal ${item.sourcePageNumber || item.selectedPages[0]}</span>`
                     : `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-700">SCAN → ${selectedPaperLabel}</span>`;
 
                 const thumbContent = item.thumbnailUrl
@@ -2304,10 +2428,7 @@
                         <i data-lucide="crop" class="w-3.5 h-3.5"></i>
                         <span>Crop / Scan</span>
                        </button>`
-                    : `<button type="button" onclick="openPdfPagesModal(${index})" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 transition" title="Pilih atau Balik Halaman PDF">
-                        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-                        <span>Pilih Hal</span>
-                       </button>`;
+                    : `<span class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 text-xs font-bold">Halaman mandiri</span>`;
 
 
                 const orientationControl = item.type === 'image' ? `
@@ -2338,12 +2459,12 @@
                             <i data-lucide="grip-vertical" class="w-4 h-4 text-slate-400 cursor-grab active:cursor-grabbing"></i>
                         </div>
 
-                        <div onclick="${item.type === 'image' ? `openCropModal(${index})` : `openPdfPagesModal(${index})`}" class="w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 p-1 cursor-pointer hover:border-brand-500 transition">
+                        <div ${item.type === 'image' ? `onclick="openCropModal(${index})"` : ''} class="w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 p-1 ${item.type === 'image' ? 'cursor-pointer hover:border-brand-500' : ''} transition">
                             ${thumbContent}
                         </div>
 
                         <div class="min-w-0 flex-1">
-                            <p class="font-bold text-sm sm:text-base text-slate-800 truncate" title="${item.name}">${item.name}</p>
+                            <p class="font-bold text-sm sm:text-base text-slate-800 truncate" title="${item.displayName || item.name}">${item.displayName || item.name}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 ${typeBadge}
                                 ${shadowTag}
@@ -2398,10 +2519,39 @@
             showToast(mode === 'random' ? 'Urutan berkas diacak.' : 'Urutan berkas diperbarui.', 'success');
         });
 
+        function getCardGroupIndices(index) {
+            const item = state.items[index];
+            if (!item || item.type !== 'image' || item.pageMode !== 'card') return [index];
+            const groupId = item.cardGroupId;
+            if (!groupId) return [index];
+            const matches = [];
+            state.items.forEach((candidate, i) => {
+                if (candidate.type === 'image' && candidate.pageMode === 'card' && candidate.cardGroupId === groupId) matches.push(i);
+            });
+            return matches.length > 1 ? matches : [index];
+        }
+
         window.moveItem = function(fromIndex, toIndex) {
-            if (toIndex < 0 || toIndex >= state.items.length) return;
-            const [moved] = state.items.splice(fromIndex, 1);
-            state.items.splice(toIndex, 0, moved);
+            if (toIndex < 0 || toIndex >= state.items.length || fromIndex === toIndex) return;
+            const movingIndices = getCardGroupIndices(fromIndex);
+            const movingSet = new Set(movingIndices);
+            const movingItems = movingIndices.map(i => state.items[i]);
+            const targetItem = state.items[toIndex];
+            if (movingSet.has(toIndex)) return;
+            const remaining = state.items.filter((_, i) => !movingSet.has(i));
+            let insertAt = remaining.indexOf(targetItem);
+            if (insertAt < 0) insertAt = remaining.length;
+            // Jika target adalah kelompok kartu, sisipkan di luar seluruh kelompok,
+            // jangan pernah menyelipkan dokumen di antara sisi depan dan belakang.
+            if (targetItem && targetItem.type === 'image' && targetItem.pageMode === 'card' && targetItem.cardGroupId) {
+                const targetGroupPositions = [];
+                remaining.forEach((candidate, pos) => { if (candidate.type === 'image' && candidate.pageMode === 'card' && candidate.cardGroupId === targetItem.cardGroupId) targetGroupPositions.push(pos); });
+                if (targetGroupPositions.length > 1) insertAt = toIndex > fromIndex ? Math.max(...targetGroupPositions) + 1 : Math.min(...targetGroupPositions);
+                else if (toIndex > fromIndex) insertAt++;
+            } else if (toIndex > fromIndex) insertAt++;
+            insertAt = Math.max(0, Math.min(remaining.length, insertAt));
+            remaining.splice(insertAt, 0, ...movingItems);
+            state.items = remaining;
             actualResultSizeBox.classList.add('hidden');
             updateUI();
         };
@@ -2443,10 +2593,11 @@
         };
 
         window.removeItem = function(index) {
-            state.items.splice(index, 1);
+            const indices = getCardGroupIndices(index).sort((a, b) => b - a);
+            indices.forEach(i => state.items.splice(i, 1));
             actualResultSizeBox.classList.add('hidden');
             updateUI();
-            showToast('Berkas dihapus dari daftar.', 'info');
+            showToast(indices.length > 1 ? 'Kelompok kartu (depan dan belakang) dihapus.' : 'Berkas dihapus dari daftar.', 'info');
         };
 
         // Riwayat edit: menyimpan kondisi crop, rotasi, filter, dan opsi peningkatan.
@@ -3339,35 +3490,23 @@
                     const cardMode = item.pageMode === 'card';
                     if (cardMode) {
                         const mm = 72 / 25.4, pageW = PAPER_SIZES_PT.a4.short, pageH = PAPER_SIZES_PT.a4.long;
-                        const cardW = 85.60 * mm, cardH = 53.98 * mm, gapX = 8 * mm, gapY = 12 * mm, top = 16 * mm, bottom = 12 * mm;
-                        const x1 = (pageW - (2 * cardW + gapX)) / 2, x2 = x1 + cardW + gapX;
-                        let page = mergedPdf.addPage([pageW, pageH]);
-                        let rowY = pageH - top - cardH;
-                        let j = i;
-                        while (j < state.items.length && state.items[j].type === 'image' && state.items[j].pageMode === 'card') {
-                            if (rowY < bottom) {
-                                page = mergedPdf.addPage([pageW, pageH]);
-                                rowY = pageH - top - cardH;
-                            }
-                            const firstItem = state.items[j];
-                            const firstResult = j === i ? processed : await processImageForPdf(firstItem, qualityMode);
-                            const secondItem = state.items[j + 1];
-                            const sameIdentityGroup = secondItem && (!firstItem.cardGroupId || !secondItem.cardGroupId || firstItem.cardGroupId === secondItem.cardGroupId);
-                            const hasPair = secondItem && secondItem.type === 'image' && secondItem.pageMode === 'card' && firstItem.cardSide !== secondItem.cardSide && sameIdentityGroup;
-                            if (hasPair) {
-                                const secondResult = await processImageForPdf(secondItem, qualityMode);
-                                const frontResult = firstItem.cardSide === 'front' ? firstResult : secondResult;
-                                const backResult = firstItem.cardSide === 'back' ? firstResult : secondResult;
-                                await drawCardOnPage(mergedPdf, page, frontResult.dataUrl, x1, rowY, cardW, cardH);
-                                await drawCardOnPage(mergedPdf, page, backResult.dataUrl, x2, rowY, cardW, cardH);
-                                j += 2;
-                            } else {
-                                await drawCardOnPage(mergedPdf, page, firstResult.dataUrl, (pageW-cardW)/2, rowY, cardW, cardH);
-                                j++;
-                            }
-                            rowY -= cardH + gapY;
+                        const cardW = 85.60 * mm, cardH = 53.98 * mm, gapX = 8 * mm;
+                        const page = mergedPdf.addPage([pageW, pageH]);
+                        const groupId = item.cardGroupId;
+                        const partnerIndex = groupId ? state.items.findIndex((candidate, candidateIndex) => candidateIndex !== i && candidate.type === 'image' && candidate.pageMode === 'card' && candidate.cardGroupId === groupId && candidate.cardSide !== item.cardSide) : -1;
+                        const x1 = (pageW - (2 * cardW + gapX)) / 2;
+                        const y = pageH - 16 * mm - cardH;
+                        if (partnerIndex >= 0) {
+                            const partner = state.items[partnerIndex];
+                            const partnerResult = await processImageForPdf(partner, qualityMode);
+                            const frontResult = item.cardSide === 'front' ? processed : partnerResult;
+                            const backResult = item.cardSide === 'back' ? processed : partnerResult;
+                            await drawCardOnPage(mergedPdf, page, frontResult.dataUrl, x1, y, cardW, cardH);
+                            await drawCardOnPage(mergedPdf, page, backResult.dataUrl, x1 + cardW + gapX, y, cardW, cardH);
+                            if (partnerIndex > i) i = partnerIndex;
+                        } else {
+                            await drawCardOnPage(mergedPdf, page, processed.dataUrl, (pageW - cardW) / 2, y, cardW, cardH);
                         }
-                        i = j - 1;
                     } else {
                         const binaryStr = atob(processed.dataUrl.split(',')[1]);
                         const bytes = new Uint8Array(binaryStr.length);
